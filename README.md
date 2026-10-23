@@ -1,6 +1,6 @@
 # VALENTINO · Podología e inyectables
 
-Página web de la clínica VALENTINO (diseño "opción C": dos puertas, Podología e Inyectables).
+Página web de la clínica VALENTINO (diseño "opción C": dos puertas, Podología e Inyectables). Dentro de cada mundo, una rueda de servicios animada: fotos que flotan en un arco sobre una cúpula de color que cambia con cada servicio.
 
 ## Qué hay aquí
 

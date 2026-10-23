@@ -1,10 +1,12 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Valentino Opciones de Menú</title>
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VALENTINO Podología e Inyectables</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: three ways to split the clinic site into sections; one shared premium-clinic palette, a selector bar on top */
+/* VALENTINO: portada de dos puertas (Podología / Inyectables); cada mundo con su rueda de servicios */
 :root{
   --paper:#F6FAF8;
   --mist:#E6F2ED;
@@ -26,8 +28,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-.A-row img,.C-card img,.A-photo img,.B-hero-img img{height:auto}
-body{background:var(--paper);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{margin:0;background:var(--paper);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:inherit}
@@ -42,15 +43,6 @@ p{margin:0}
 .b-line{border-color:currentColor}
 .small{font-size:14.5px;color:var(--text-2)}
 .ref{position:absolute;left:12px;bottom:10px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(11,43,48,.62);color:#fff}
-
-/* Selector de opciones */
-.picker{background:var(--ink);color:var(--on-ink);padding-block:14px}
-.picker .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
-.picker strong{font-family:var(--display);font-weight:500;font-size:19px;letter-spacing:.04em}
-.picker .opts{display:flex;gap:6px;flex-wrap:wrap}
-.picker button{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(169,204,198,.4);background:none;color:var(--on-ink);font-weight:600;font-size:14.5px}
-.picker button[aria-pressed="true"]{background:var(--mint);border-color:var(--mint);color:var(--ink)}
-.picker p{flex:1 1 280px;min-width:0;font-size:14px;color:var(--on-ink-2)}
 
 /* Movimiento: titulares que suben palabra por palabra, fotos que se descubren */
 .words .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
@@ -100,97 +92,11 @@ p{margin:0}
 .mini-book select,.mini-book input{width:100%;min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:#fff;padding:0 14px;font-size:16px}
 .okmsg{padding:14px 16px;border-radius:14px;background:var(--film);font-weight:600}
 
-/* ======================= Opción A: menú fijo, una sección a la vez ======================= */
-.A-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:rgba(246,250,248,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.A-top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;border:0;background:none;padding:0;color:inherit}
 .brand i{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;font-family:var(--display);font-style:italic;font-size:22px}
 .brand b{font-family:var(--display);font-weight:500;font-size:20px;letter-spacing:.22em}
-.A-nav{display:flex;gap:4px}
-.A-nav button{position:relative;min-height:44px;padding:0 14px;border:0;background:none;font-weight:600;font-size:15px;color:var(--text-2)}
-.A-nav button::after{content:"";position:absolute;left:14px;right:14px;bottom:6px;height:2px;border-radius:2px;background:var(--turq);transform:scaleX(0);transition:transform .45s var(--ease)}
-.A-nav button[aria-current="page"]{color:var(--ink)}
-.A-nav button[aria-current="page"]::after{transform:scaleX(1)}
-.A-tabs{display:none}
-.A-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;padding-block:64px 56px}
-.A-hero h1{font-size:clamp(44px,6.4vw,88px)}
-.A-hero h1 em{font-style:italic;color:var(--turq)}
-.A-hero .copy{display:flex;flex-direction:column;gap:22px;min-width:0}
-.A-hero .copy p{font-size:19px;color:var(--text-2);max-width:40ch}
-.A-photo{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/5;max-width:100%}
-.A-photo img{width:100%;height:100%;object-fit:cover;display:block}
-.A-doors{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-bottom:80px}
-.A-door{position:relative;display:flex;flex-direction:column;gap:8px;text-align:left;padding:28px;border-radius:24px;border:0;min-height:200px;justify-content:flex-end;overflow:hidden;transition:transform .5s var(--ease)}
-.A-door:hover{transform:translateY(-4px)}
-.A-door b{font-family:var(--display);font-weight:400;font-size:34px}
-.A-door span{font-size:15px}
-.A-door.p{background:var(--film);color:var(--ink)}
-.A-door.i{background:var(--inj);color:#fff}
-.A-door svg{position:absolute;right:24px;top:24px}
-.A-sec{padding-block:56px 96px}
-.A-sec h1{font-size:clamp(40px,5.4vw,72px)}
-.A-sec .lead{font-size:19px;color:var(--text-2);max-width:52ch;margin-top:16px}
-.A-filter{display:flex;gap:8px;flex-wrap:wrap;margin-top:32px}
-.A-filter button{min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14.5px}
-.A-filter button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
-.A-list{margin-top:24px;border-top:1px solid var(--line)}
-.A-row{width:100%;display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:20px;align-items:center;padding:16px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;transition:background .3s,padding .45s var(--ease)}
-.A-row:hover{background:#fff;padding-inline:14px}
-.A-row img{width:96px;aspect-ratio:3/2;object-fit:cover;border-radius:12px}
-.A-row b{display:block;font-family:var(--display);font-weight:500;font-size:23px;line-height:1.15}
-.A-row span{font-size:14.5px;color:var(--text-2)}
-.A-row svg{color:var(--turq)}
-.A-sec.inj{background:var(--inj);color:#fff}
-.A-sec.inj .lead{color:#D6F1EC}
-.A-sec.inj .A-list,.A-sec.inj .A-row{border-color:rgba(255,255,255,.18)}
-.A-sec.inj .A-row span{color:#D6F1EC}.A-sec.inj .A-row svg{color:var(--mint)}
-.A-sec.inj .A-row:hover{background:rgba(255,255,255,.06)}
 .pro{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px;align-items:center;margin-top:36px}
 .pro-frame{aspect-ratio:4/5;border-radius:200px 200px 24px 24px;background:var(--film);border:2px dashed var(--line);display:grid;place-items:center;color:var(--turq);font-weight:600;font-size:14.5px;text-align:center;padding:24px;max-width:100%}
-
-/* ======================= Opción B: menú a pantalla completa ======================= */
-.B-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;pointer-events:none}.B-top button{pointer-events:auto}
-.B-top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:76px}
-.B-menu-btn{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 8px 0 20px;border-radius:999px;border:0;background:var(--ink);color:var(--on-ink);font-weight:600;font-size:15px}
-.B-menu-btn i{width:34px;height:34px;border-radius:50%;background:var(--mint);display:grid;place-items:center}
-.B-menu-btn i span{display:block;width:14px;height:1.6px;background:var(--ink);box-shadow:0 -5px 0 var(--ink),0 5px 0 var(--ink);transition:transform .4s var(--ease),box-shadow .3s}
-.B-open .B-menu-btn i span{transform:rotate(45deg);box-shadow:none}
-.B-open .B-menu-btn i span::after{content:"";display:block;width:14px;height:1.6px;background:var(--ink);transform:rotate(90deg)}
-.B-open .B-top{background:transparent!important;position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px)}.B-open .B-top .brand{color:var(--on-ink)!important}
-.B-overlay{position:fixed;inset:0;z-index:35;background:var(--ink);color:var(--on-ink);clip-path:circle(0% at calc(100% - 60px) 38px);transition:clip-path .8s var(--ease);visibility:hidden}
-.B-open .B-overlay{clip-path:circle(150% at calc(100% - 60px) 38px);visibility:visible}
-.B-overlay .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:48px;align-items:center;height:100%;padding-block:96px 40px}
-.B-links{display:flex;flex-direction:column;gap:2px}
-.B-links button{display:flex;align-items:baseline;gap:16px;border:0;background:none;color:var(--on-ink);text-align:left;padding:6px 0;font-family:var(--display);font-size:clamp(40px,6.6vw,84px);line-height:1.05;transition:color .3s,transform .5s var(--ease)}
-.B-links button small{font-family:var(--body);font-size:14px;color:var(--on-ink-2);letter-spacing:.06em}
-.B-links button:hover{color:var(--mint);transform:translateX(10px)}
-.B-links button[aria-current="page"]{color:var(--mint);font-style:italic}
-.B-open .B-links button{animation:wup .8s var(--ease) both;animation-delay:calc(var(--i) * 60ms + 200ms)}
-.B-prev{position:relative;aspect-ratio:4/5;border-radius:28px;overflow:hidden;background:var(--ink-2);max-width:100%}
-.B-prev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s,transform 1.2s var(--ease)}
-.B-info{margin-top:18px;font-size:14.5px;color:var(--on-ink-2)}
-.B-chapter{padding-block:32px 96px}
-.B-chapter h1{font-size:clamp(46px,8vw,120px);line-height:.98}
-.B-chapter h1 em{font-style:italic;color:var(--turq)}
-.B-kicker-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:28px}
-.B-hero-img{position:relative;margin-top:44px;border-radius:28px;overflow:hidden;aspect-ratio:21/9;max-width:100%}
-.B-hero-img img{width:100%;height:100%;object-fit:cover;display:block}
-.B-rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 2px 18px;margin-top:40px;scrollbar-width:none}
-.B-rail::-webkit-scrollbar{display:none}
-.B-card{flex:none;width:min(78vw,380px);scroll-snap-align:start;border:0;padding:0;background:none;text-align:left;display:flex;flex-direction:column;gap:12px}
-.B-card .ph{position:relative;aspect-ratio:4/5;border-radius:24px;overflow:hidden}
-.B-card .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1s var(--ease)}
-.B-card:hover .ph img{transform:scale(1.05)}
-.B-card .ph em{position:absolute;left:18px;top:14px;font-family:var(--display);font-size:15px;color:#fff;background:rgba(11,43,48,.5);padding:3px 10px;border-radius:999px;font-style:normal}
-.B-card b{font-family:var(--display);font-weight:500;font-size:25px;line-height:1.12}
-.B-card span{font-size:14.5px;color:var(--text-2);margin-top:-6px}
-.B-railnav{display:flex;gap:8px}
-.B-railnav button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ink);background:none;display:grid;place-items:center}
-.B-dark{background:var(--inj);color:#fff}
-.B-dark .B-card span{color:#D6F1EC}
-.B-dark .B-railnav button{border-color:#fff;color:#fff}
-.B-dark h1 em{color:var(--mint)}
-
 /* ======================= Opción C: dos puertas ======================= */
 .C-top{position:absolute;top:auto;left:0;right:0;z-index:20}
 .C-top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:76px;gap:10px}
@@ -247,25 +153,8 @@ p{margin:0}
 .C-world.i .chip[aria-pressed="true"]{background:#fff;color:var(--inj)}
 
 @media (max-width:880px){
-  .A-nav{display:none}
-  .A-tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;justify-content:space-around;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:rgba(246,250,248,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
-  .A-tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;border:0;background:none;font-size:11.5px;font-weight:600;color:var(--text-2);padding:4px 2px}
-  .A-tabs button svg{width:22px;height:22px}
-  .A-tabs button[aria-current="page"]{color:var(--ink)}
-  .A-tabs button[aria-current="page"] svg{color:var(--turq)}
-  .A-hero{grid-template-columns:minmax(0,1fr);gap:28px;padding-block:32px 36px}
-  .A-photo{aspect-ratio:4/3}
-  .A-doors{grid-template-columns:minmax(0,1fr);padding-bottom:110px}
-  .A-sec{padding-block:36px 120px}
-  .A-row{grid-template-columns:76px minmax(0,1fr) auto;gap:14px}
-  .A-row img{width:76px}
-  .A-row b{font-size:20px}
   .pro{grid-template-columns:minmax(0,1fr)}
   .pro-frame{max-width:300px}
-  .B-overlay .wrap{grid-template-columns:minmax(0,1fr);align-items:start;padding-top:110px}
-  .B-prevbox{display:none}
-  .B-menu-btn{padding-left:16px}
-  .B-hero-img{aspect-ratio:4/3}
   .C-doors{flex-direction:column;min-height:0}
   .C-door{min-height:360px;padding:96px 22px 32px}
   .C-door.i{padding-top:40px}
@@ -277,19 +166,45 @@ p{margin:0}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
 }
-</style></head><body>
-
-<div class="picker">
-  <div class="wrap">
-    <strong>VALENTINO</strong>
-    <div class="opts" role="group" aria-label="Elegir maqueta">
-      <button type="button" data-opt="a" aria-pressed="true">Opción A</button>
-      <button type="button" data-opt="b" aria-pressed="false">Opción B</button>
-      <button type="button" data-opt="c" aria-pressed="false">Opción C</button>
-    </div>
-    <p id="optInfo"></p>
-  </div>
-</div>
+/* ======================= Rueda de servicios (inspirada en el video) =======================
+   Fotos que flotan sobre un arco, una cúpula de color que cambia con cada servicio
+   y un texto curvo que gira alrededor de la cúpula. */
+.W{position:relative;height:clamp(560px,84svh,780px);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;--c:var(--turq);--tx:#fff;cursor:grab}
+.W.drag{cursor:grabbing}
+.W-dome{position:absolute;left:50%;top:54%;width:min(1500px,max(170vw,640px));aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:var(--c);transition:background-color .9s var(--ease);animation:domein 1.3s var(--ease) both}
+@keyframes domein{from{transform:translateX(-50%) translateY(18%) scale(.9);opacity:0}}
+.W-ring{position:absolute;inset:0}
+.W-ring svg{width:100%;height:100%;display:block;animation:spin 90s linear infinite}
+.W-ring text{font-family:var(--display);font-size:46px;letter-spacing:.32em;fill:var(--tx);opacity:.38;transition:fill .9s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.W-card{position:absolute;left:0;top:0;width:var(--cw);aspect-ratio:3/4;border-radius:999px 999px 28px 28px;overflow:hidden;border:0;padding:0;background:#fff;box-shadow:0 46px 60px -34px rgba(11,43,48,.6);will-change:transform;-webkit-tap-highlight-color:transparent}
+.W-card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.W-card .tag{position:absolute;left:50%;bottom:16px;transform:translateX(-50%) translateY(8px);white-space:nowrap;display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:999px;background:rgba(255,255,255,.94);color:var(--ink);font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:0;transition:opacity .5s,transform .5s var(--ease)}
+.W-card .tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--turq);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.6);opacity:.5}}
+.W-card.on .tag{opacity:1;transform:translateX(-50%)}
+.W-info{position:absolute;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom,0px));z-index:200;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--tx);transition:color .9s;padding-inline:18px;pointer-events:none}
+.W-info>*{pointer-events:auto}
+.W-info small{font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+.W-info h2{font-size:clamp(30px,4vw,52px);max-width:20ch}
+.W-info .in{animation:infoin .7s var(--ease) both}
+@keyframes infoin{from{opacity:0;transform:translateY(14px)}}
+.W-ctl{display:flex;align-items:center;gap:14px;margin-top:8px}
+.W-ctl button{width:48px;height:48px;border-radius:50%;border:1.5px solid currentColor;background:none;color:inherit;display:grid;place-items:center;transition:transform .3s var(--ease)}
+.W-ctl button:active{transform:scale(.92)}
+.W-ctl .see{width:auto;padding:0 22px;border:0;background:var(--tx);color:var(--c);font-weight:700;font-size:15px;border-radius:999px;transition:background-color .9s,color .9s}
+.W-count{font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;opacity:.75;min-width:52px}
+.W-hint{position:absolute;top:18px;left:0;right:0;z-index:200;text-align:center;font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--text-2);pointer-events:none}
+.C-world.i .W-hint{color:var(--on-ink-2)}
+.W-ref{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-top:4px}
+.C-sec-h{font-size:clamp(30px,4vw,44px);padding-top:56px;padding-bottom:22px}
+@media (max-width:880px){
+  .W{height:clamp(540px,80svh,660px)}
+  .W-dome{top:56%}
+  .W-ctl{gap:10px}
+}
+@media (prefers-reduced-motion:reduce){.W-ring svg{animation:none}}
+</style>
 <div id="app"></div>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
@@ -365,75 +280,89 @@ p{margin:0}
     return f;
   }
 
-  /* =================== Opción A =================== */
-  const CATS = ['Todos', 'Uñas', 'Piel', 'Pisada', 'Cuidado especial', 'Bienestar'];
-  const A_VIEWS = [['inicio', 'Inicio', '<path d="M4 11l8-7 8 7v9H4z"/>'], ['podologia', 'Podología', '<path d="M8 4c3 0 4 3 4 6s-1 10-5 10-3-6-3-9 1-7 4-7z"/><circle cx="16" cy="6" r="1.6"/><circle cx="18.5" cy="9.5" r="1.3"/>'], ['inyectables', 'Inyectables', '<path d="M18 3l3 3M16 5l3 3M6 15l9-9 3 3-9 9H6z"/><path d="M3 21l3-3"/>'], ['especialista', 'Especialista', '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'], ['reservar', 'Reservar', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>']];
-  function optA(view, pre){
-    const icon = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-    const nav = A_VIEWS.map(([k, t]) => `<button type="button" data-v="${k}"${k === view ? ' aria-current="page"' : ''}>${t}</button>`).join('');
-    const tabs = A_VIEWS.map(([k, t, p]) => `<button type="button" data-v="${k}"${k === view ? ' aria-current="page"' : ''}>${icon(p)}${t}</button>`).join('');
-    let body = '';
-    if (view === 'inicio') body = `<div class="wrap view"><div class="A-hero">
-        <div class="copy"><h1 class="words">${words('Pies sanos, en manos que dan')} <em>${words('confianza.')}</em></h1>
-        <p class="rise">Podología clínica e inyectables con receta. Elige qué necesitas y te mostramos solo eso.</p>
-        <div class="rise" style="--d:.4s;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn b-ink" data-v="reservar">Reservar cita</button><button type="button" class="btn b-line" data-v="podologia">Ver servicios</button></div></div>
-        <div class="A-photo reveal"><img src="s/fresado.webp" alt="Imagen referencial: corte de uñas con guantes" width="567" height="405"><span class="ref">Imagen referencial</span></div></div>
-      <div class="A-doors rise" style="--d:.5s">
-        <button type="button" class="A-door p" data-v="podologia">${arrow}<b>Podología</b><span>14 servicios: uñas, piel, pisada y cuidado especial.</span></button>
-        <button type="button" class="A-door i" data-v="inyectables">${arrow}<b>Inyectables</b><span>5 servicios con receta, también a domicilio.</span></button>
-      </div></div>`;
-    if (view === 'podologia') body = `<section class="A-sec view"><div class="wrap"><h1 class="words">${words('Podología')}</h1><p class="lead rise">Filtra por lo que te molesta y toca un servicio para ver cómo se hace.</p>
-        <div class="A-filter rise" style="--d:.35s" role="group" aria-label="Filtrar">${CATS.map((c, i) => `<button type="button" data-cat="${c}" aria-pressed="${i === 0}">${c}</button>`).join('')}</div>
-        <div class="A-list" id="aList"></div></div></section>`;
-    if (view === 'inyectables') body = `<section class="A-sec inj view"><div class="wrap"><h1 class="words">${words('Inyectables')}</h1><p class="lead rise">Tu salud en manos profesionales. Siempre con receta y con una evaluación previa.</p>
-        <div class="A-list rise" style="--d:.35s">${DATA.inj.map(s => `<button type="button" class="A-row" data-svc="${s.id}"><img src="${s.img}" alt="" width="567" height="378"><div><b>${esc(s.title)}</b><span>${sub(s)}</span></div>${arrow}</button>`).join('')}</div></div></section>`;
-    if (view === 'especialista') body = `<section class="A-sec view"><div class="wrap"><h1 class="words">${words('Te atiende [Nombre]')}</h1>
-        <div class="pro"><div class="pro-frame reveal">Aquí va la foto de la especialista</div><div class="rise" style="display:flex;flex-direction:column;gap:16px"><p style="font-weight:600;color:var(--turq)">[Título profesional] · [Colegiatura]</p><p class="lead" style="margin:0">[Dos o tres líneas sobre ella: experiencia, formación y cómo atiende.]</p><button type="button" class="btn b-ink" data-v="reservar" style="align-self:flex-start">Reservar con ella</button></div></div></div></section>`;
-    if (view === 'reservar') body = `<section class="A-sec view"><div class="wrap"><h1 class="words">${words('Reserva tu cita')}</h1><p class="lead rise">Cuatro datos y listo. Te confirmamos por WhatsApp.</p><div id="aBook" class="rise" style="margin-top:32px"></div></div></section>`;
-    app.innerHTML = `<header class="A-top"><div class="wrap"><button type="button" class="brand" data-v="inicio"><i>V</i><b>VALENTINO</b></button><nav class="A-nav" aria-label="Secciones">${nav}</nav></div></header>${body}<nav class="A-tabs" aria-label="Secciones">${tabs}</nav>`;
-    app.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
-    if (view === 'podologia') {
-      const list = $('aList');
-      const paint = (cat) => { list.innerHTML = DATA.pod.filter(s => cat === 'Todos' || s.cat === cat).map((s, i) => `<button type="button" class="A-row rise" style="--d:${i * 40}ms" data-svc="${s.id}"><img src="${s.img}" alt="" width="567" height="378"><div><b>${esc(short(s.title))}</b><span>${sub(s)}</span></div>${arrow}</button>`).join(''); bindCards(list); };
-      app.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { app.querySelectorAll('[data-cat]').forEach(x => x.setAttribute('aria-pressed', x === b)); paint(b.dataset.cat); });
-      paint('Todos');
-    }
-    if (view === 'reservar') $('aBook').append(bookForm(pre));
-    bindCards(app);
-    function go(v, p){ optA(v, p); scrollTo({ top: 0, behavior: 'auto' }); }
-    booking = (s) => go('reservar', s);
-  }
-
-  /* =================== Opción B =================== */
-  const B_VIEWS = [['inicio', 'Inicio', 'Portada'], ['podologia', 'Podología', '14 servicios'], ['inyectables', 'Inyectables', '5 servicios'], ['especialista', 'Especialista', 'Quién te atiende'], ['reservar', 'Reservar', 'Tu cita en un minuto']];
-  const B_PREV = { inicio: 's/encarnada.webp', podologia: 's/callos.webp', inyectables: 's/casa.webp', especialista: 's/geriatrica.webp', reservar: 's/domicilio.webp' };
-  function optB(view, pre){
-    const links = B_VIEWS.map(([k, t, n], i) => `<button type="button" data-v="${k}" style="--i:${i}"${k === view ? ' aria-current="page"' : ''}>${t} <small>${n}</small></button>`).join('');
-    const rail = (items, dark) => `<div class="B-rail" id="bRail">${items.map(s => `<button type="button" class="B-card" data-svc="${s.id}"><span class="ph"><img src="${s.img}" alt="" width="567" height="378" loading="lazy"><em>${esc(s.cat || 'Inyectable')}</em></span><b>${esc(short(s.title))}</b><span>${sub(s)}</span></button>`).join('')}</div>`;
-    const railNav = `<div class="B-railnav"><button type="button" data-r="-1" aria-label="Anteriores">${back}</button><button type="button" data-r="1" aria-label="Siguientes">${arrow}</button></div>`;
-    let body = '';
-    if (view === 'inicio') body = `<section class="B-chapter view"><div class="wrap"><h1 class="words">${words('Cuidado clínico')} <em>${words('para tus pies.')}</em></h1>
-        <div class="B-kicker-row rise"><button type="button" class="btn b-ink" data-v="reservar">Reservar cita</button><button type="button" class="btn b-line" data-open>Abrir el menú</button></div>
-        <div class="B-hero-img reveal"><img src="s/encarnada.webp" alt="Imagen referencial: tratamiento de uña encarnada" width="567" height="378"><span class="ref">Imagen referencial</span></div></div></section>`;
-    if (view === 'podologia') body = `<section class="B-chapter view"><div class="wrap"><h1 class="words">${words('Podología,')} <em>${words('uno por uno.')}</em></h1><div class="B-kicker-row rise"><p class="small" style="flex:1;min-width:0">Desliza las tarjetas o usa las flechas. Toca una para ver el tratamiento completo.</p>${railNav}</div>${rail(DATA.pod)}</div></section>`;
-    if (view === 'inyectables') body = `<section class="B-chapter B-dark view"><div class="wrap" style="padding-top:24px"><h1 class="words">${words('Inyectables,')} <em>${words('con receta.')}</em></h1><div class="B-kicker-row rise"><p class="small" style="flex:1;min-width:0;color:#D6F1EC">Aplicados por personal de salud, en el consultorio o en tu casa.</p>${railNav}</div>${rail(DATA.inj, true)}</div></section>`;
-    if (view === 'especialista') body = `<section class="B-chapter view"><div class="wrap"><h1 class="words">${words('Te atiende')} <em>${words('[Nombre].')}</em></h1><div class="pro"><div class="pro-frame reveal">Aquí va la foto de la especialista</div><div class="rise" style="display:flex;flex-direction:column;gap:16px"><p style="font-weight:600;color:var(--turq)">[Título profesional] · [Colegiatura]</p><p class="small" style="font-size:18px">[Dos o tres líneas sobre ella.]</p><button type="button" class="btn b-ink" data-v="reservar" style="align-self:flex-start">Reservar con ella</button></div></div></div></section>`;
-    if (view === 'reservar') body = `<section class="B-chapter view"><div class="wrap"><h1 class="words">${words('Tu cita,')} <em>${words('en un minuto.')}</em></h1><div id="bBook" class="rise" style="margin-top:36px"></div></div></section>`;
-    const dark = view === 'inyectables';
-    app.innerHTML = `<div id="bRoot"><header class="B-top" style="background:${dark ? 'var(--inj)' : 'var(--paper)'}"><div class="wrap"><button type="button" class="brand" data-v="inicio" style="color:${dark ? '#fff' : 'inherit'}"><i>V</i><b>VALENTINO</b></button><button type="button" class="B-menu-btn" id="bMenu" aria-expanded="false" aria-controls="bOverlay">Menú <i><span></span></i></button></div></header>
-      <div class="B-overlay" id="bOverlay"><div class="wrap"><nav class="B-links" aria-label="Secciones">${links}</nav><div class="B-prevbox"><div class="B-prev"><img id="bPrev" src="${B_PREV[view]}" alt="" width="567" height="378"></div><p class="B-info">[DIRECCIÓN] · Lunes a sábado · WhatsApp [NÚMERO]</p></div></div></div>
-      <div style="background:${dark ? 'var(--inj)' : 'transparent'}">${body}</div></div>`;
-    const root = $('bRoot'), mb = $('bMenu');
-    const toggle = (o) => { root.classList.toggle('B-open', o); mb.setAttribute('aria-expanded', o); mb.firstChild.textContent = o ? 'Cerrar ' : 'Menú '; document.documentElement.style.overflow = o ? 'hidden' : ''; };
-    mb.onclick = () => toggle(!root.classList.contains('B-open'));
-    app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => toggle(true));
-    app.querySelectorAll('.B-links button').forEach(b => b.addEventListener('pointerenter', () => { const im = $('bPrev'); im.style.opacity = 0; setTimeout(() => { im.src = B_PREV[b.dataset.v]; im.style.opacity = 1; }, 200); }));
-    app.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { toggle(false); go(b.dataset.v); }));
-    app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const r = $('bRail'); r.scrollBy({ left: +b.dataset.r * r.clientWidth * .8, behavior: reduce ? 'auto' : 'smooth' }); });
-    if (view === 'reservar') $('bBook').append(bookForm(pre));
-    bindCards(app);
-    function go(v, p){ optB(v, p); scrollTo({ top: 0, behavior: 'auto' }); }
-    booking = (s) => go('reservar', s);
+  /* ---- Rueda de servicios: arrastra, desliza o usa las flechas ---- */
+  const DOME = {
+    'Uñas': ['#0B7F7C', '#fff'], 'Piel': ['#8ED8C1', '#0B2B30'], 'Pisada': ['#3B9B8C', '#fff'],
+    'Cuidado especial': ['#07605D', '#fff'], 'Bienestar': ['#CDEEE2', '#0B2B30']
+  };
+  const DOME_INJ = [['#8ED8C1', '#0B2B30'], ['#CDEEE2', '#0B2B30'], ['#3FB8A2', '#0B2B30'], ['#E6F2ED', '#0B2B30'], ['#A9E4D2', '#0B2B30']];
+  const wrap = (v, n) => ((v % n) + n) % n;
+  function wheel(items, world){
+    const n = items.length;
+    const ringTxt = world === 'pod' ? 'PODOLOGÍA · CUIDADO · CONFIANZA · PIES SANOS · ' : 'INYECTABLES · CON RECETA · SEGURIDAD · BIENESTAR · ';
+    const el = h(`<section class="W" aria-roledescription="carrusel" aria-label="Servicios de ${world === 'pod' ? 'podología' : 'inyectables'}">
+      <div class="W-dome" aria-hidden="true"><div class="W-ring"><svg viewBox="0 0 1000 1000"><defs><path id="wr-${world}" d="M500,500 m-452,0 a452,452 0 1,1 904,0 a452,452 0 1,1 -904,0"/></defs><text><textPath href="#wr-${world}">${ringTxt.repeat(2)}</textPath></text></svg></div></div>
+      <p class="W-hint">Desliza para descubrir</p>
+      ${items.map((s, i) => `<button type="button" class="W-card" data-i="${i}" aria-label="${esc(short(s.title))}"><img src="${s.img}" alt="" width="567" height="378" draggable="false"${i > 3 && i < n - 3 ? ' loading="lazy"' : ''}><span class="tag">Ver tratamiento</span></button>`).join('')}
+      <div class="W-info" aria-live="polite"><div class="txt"></div>
+        <div class="W-ctl"><button type="button" data-d="-1" aria-label="Anterior">${back}</button><button type="button" class="see">Ver tratamiento</button><button type="button" data-d="1" aria-label="Siguiente">${arrow}</button></div>
+        <span class="W-count"></span><span class="W-ref">Imágenes referenciales</span></div>
+    </section>`).firstElementChild;
+    const cards = [...el.querySelectorAll('.W-card')], txt = el.querySelector('.txt'), count = el.querySelector('.W-count'), ring = el.querySelector('.W-ring');
+    let pos = 0, tgt = 0, act = -1, W = 0, H = 0, cw = 0, ch = 0, R = 0, gap = 0, last = performance.now(), idle = performance.now(), dragging = null, visible = true;
+    const measure = () => {
+      W = el.clientWidth; H = el.clientHeight;
+      cw = Math.round(Math.min(W < 700 ? 230 : Math.max(200, H * .32), Math.max(170, W * (W < 700 ? .48 : .2))));
+      ch = cw * 4 / 3; R = Math.max(680, W * .85); gap = W < 700 ? W * .43 : Math.min(cw * 1.32, W * .28);
+      el.style.setProperty('--cw', cw + 'px');
+    };
+    const setActive = (k) => {
+      if (k === act) return; act = k; const s = items[k];
+      const [c, tx] = world === 'pod' ? DOME[s.cat] : DOME_INJ[k % DOME_INJ.length];
+      el.style.setProperty('--c', c); el.style.setProperty('--tx', tx);
+      txt.innerHTML = `<div class="in"><small>${esc(s.cat || 'Inyectable')} · ${esc(s.time)}</small><h2>${esc(short(s.title))}</h2></div>`;
+      count.textContent = String(k + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
+      cards.forEach((c, i) => c.classList.toggle('on', i === k));
+    };
+    const frame = (t) => {
+      if (!el.isConnected) return;
+      const dt = Math.min(64, t - last); last = t;
+      if (!dragging) pos += (tgt - pos) * (1 - Math.pow(1 - .09, dt / 16.7));
+      if (!reduce && !dragging && visible && !document.hidden && t - idle > 4200) { tgt = Math.round(tgt) + 1; idle = t; }
+      const step = gap / R, cy = H * (W < 700 ? .36 : .33) + R;
+      cards.forEach((c, i) => {
+        let d = wrap(i - pos + n / 2, n) - n / 2; const ad = Math.abs(d);
+        const a = d * step, x = W / 2 + R * Math.sin(a), y = cy - R * Math.cos(a);
+        const bob = reduce ? 0 : Math.sin(t * .0011 + i * 1.9) * 9, wob = reduce ? 0 : Math.sin(t * .0008 + i * 2.3) * 3.5;
+        const s = 1 - Math.min(ad, 3) * .15, rot = a * 57.3 * .9 + wob * Math.min(ad, 1), ry = -d * 16;
+        c.style.transform = `translate3d(${(x - cw / 2).toFixed(1)}px,${(y - ch / 2 + bob).toFixed(1)}px,0) perspective(1000px) rotateY(${ry.toFixed(1)}deg) rotate(${rot.toFixed(2)}deg) scale(${s.toFixed(3)})`;
+        c.style.zIndex = 100 - Math.round(ad * 10);
+        c.style.opacity = ad > 3.4 ? 0 : 1;
+        c.tabIndex = ad < .5 ? 0 : -1;
+      });
+      ring.style.transform = `rotate(${(-pos * 9).toFixed(2)}deg)`;
+      setActive(wrap(Math.round(pos), n));
+      requestAnimationFrame(frame);
+    };
+    const go = (d) => { tgt = Math.round(tgt) + d; idle = performance.now(); };
+    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => go(+b.dataset.d));
+    el.querySelector('.see').onclick = () => openSheet(items[act].id);
+    el.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { go(1); e.preventDefault(); } if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); } });
+    el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') idle = performance.now() + 6000; });
+    el.addEventListener('pointerdown', e => {
+      if (e.target.closest('.W-info')) return;
+      dragging = { x: e.clientX, y: e.clientY, p: pos, moved: false, id: e.pointerId, card: e.target.closest('.W-card'), vx: 0, lx: e.clientX, lt: performance.now() };
+    });
+    el.addEventListener('pointermove', e => {
+      if (!dragging || e.pointerId !== dragging.id) return;
+      const dx = e.clientX - dragging.x;
+      if (!dragging.moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - dragging.y)) { dragging.moved = true; el.classList.add('drag'); try { el.setPointerCapture(e.pointerId); } catch (_) {} }
+      if (dragging.moved) { const now = performance.now(); dragging.vx = (e.clientX - dragging.lx) / Math.max(1, now - dragging.lt); dragging.lx = e.clientX; dragging.lt = now; pos = dragging.p - dx / gap; }
+    });
+    const end = (e) => {
+      if (!dragging || e.pointerId !== dragging.id) return;
+      const g = dragging; dragging = null; el.classList.remove('drag'); idle = performance.now();
+      if (g.moved) { tgt = Math.round(pos - g.vx * 6); return; }
+      if (e.type === 'pointercancel' || !g.card) return;
+      const i = +g.card.dataset.i, d = wrap(i - pos + n / 2, n) - n / 2;
+      if (Math.abs(d) < .5) openSheet(items[i].id); else tgt = Math.round(pos + d);
+    };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    cards.forEach(c => c.addEventListener('click', e => { if (e.detail === 0) { const i = +c.dataset.i; Math.abs(wrap(i - pos + n / 2, n) - n / 2) < .5 ? openSheet(items[i].id) : (tgt = Math.round(pos + wrap(i - pos + n / 2, n) - n / 2)); } }));
+    new ResizeObserver(measure).observe(el);
+    if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(el);
+    requestAnimationFrame(() => { measure(); requestAnimationFrame(frame); });
+    return el;
   }
 
   /* =================== Opción C =================== */
@@ -449,12 +378,13 @@ p{margin:0}
       const tabs = [['servicios', 'Servicios'], ['como', 'Cómo funciona'], ['pro', 'Especialista'], ['reservar', 'Reservar']];
       const s2 = sub2 || 'servicios';
       let inner = '';
-      if (s2 === 'servicios') inner = `<div class="C-head"><h1 class="words">${words(w === 'pod' ? 'Podología' : 'Inyectables')}</h1><p class="rise">${w === 'pod' ? 'Toca un servicio para ver cuándo lo necesitas y cómo se hace.' : 'Tu salud en manos profesionales. Siempre con receta y una evaluación previa.'}</p></div>
+      if (s2 === 'servicios') inner = `<h2 class="C-sec-h words">${words('Todos los servicios')}</h2>
         <div class="C-grid">${items.map((s, i) => `<button type="button" class="C-card rise" style="--d:${i * 45}ms" data-svc="${s.id}"><img src="${s.img}" alt="" width="567" height="378" loading="lazy"><b>${esc(short(s.title))}</b><span>${sub(s)}</span></button>`).join('')}</div>`;
       if (s2 === 'como') inner = `<div class="C-head"><h1 class="words">${words('Cómo funciona')}</h1></div><div class="C-steps">${(w === 'pod' ? [['Evaluamos', 'Revisamos tu pie y te explicamos qué tienes antes de empezar.'], ['Tratamos', 'Con instrumental esterilizado y sin apuro.'], ['Te acompañamos', 'Te damos cuidados para casa y fecha de control.']] : [['Foto de la receta', 'La subes al reservar y la revisamos antes de tu visita.'], ['Eliges tu hora', 'En el consultorio o en tu casa. Te confirmamos por WhatsApp.'], ['Te aplicamos', 'Verificamos medicamento, dosis y alergias en cada paso.']]).map((x, i) => `<div class="C-step rise" style="--d:${i * 90}ms"><b>${i + 1}</b><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</div>`;
       if (s2 === 'pro') inner = `<div class="C-head"><h1 class="words">${words('Te atiende [Nombre]')}</h1></div><div class="pro" style="padding-bottom:96px;margin-top:0"><div class="pro-frame reveal">Aquí va la foto de la especialista</div><div class="rise" style="display:flex;flex-direction:column;gap:14px"><p style="font-weight:600">[Título profesional] · [Colegiatura]</p><p style="opacity:.85">[Dos o tres líneas sobre ella.]</p></div></div>`;
       if (s2 === 'reservar') inner = `<div class="C-head"><h1 class="words">${words('Reserva tu cita')}</h1></div><div id="cBook" class="rise"></div>`;
-      app.innerHTML = `<div class="C-world ${cls} view"><div class="C-bar"><div class="wrap"><button type="button" class="C-back" data-home aria-label="Volver a las dos puertas">${back}</button><b>${w === 'pod' ? 'Podología' : 'Inyectables'}</b><nav class="C-sub" aria-label="Secciones">${tabs.map(([k, t]) => `<button type="button" data-s="${k}"${k === s2 ? ' aria-current="page"' : ''}>${t}</button>`).join('')}</nav></div></div><div class="wrap">${inner}</div></div>`;
+      app.innerHTML = `<div class="C-world ${cls} view"><div class="C-bar"><div class="wrap"><button type="button" class="C-back" data-home aria-label="Volver a las dos puertas">${back}</button><b>${w === 'pod' ? 'Podología' : 'Inyectables'}</b><nav class="C-sub" aria-label="Secciones">${tabs.map(([k, t]) => `<button type="button" data-s="${k}"${k === s2 ? ' aria-current="page"' : ''}>${t}</button>`).join('')}</nav></div></div>${s2 === 'servicios' ? '<div id="cWheel"></div>' : ''}<div class="wrap">${inner}</div></div>`;
+      if (s2 === 'servicios') $('cWheel').replaceWith(wheel(items, w));
       app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { optC(w, b.dataset.s); scrollTo(0, 0); });
       if (s2 === 'reservar') $('cBook').append(bookForm(pre));
     }
@@ -466,21 +396,6 @@ p{margin:0}
     booking = (s) => { optC(s.world, 'reservar', s); scrollTo(0, 0); };
   }
 
-  /* ---- Selector ---- */
-  const INFO = {
-    a: 'Menú fijo arriba (en celular, abajo como una app). Cada sección se ve sola: Inicio, Podología, Inyectables, Especialista y Reservar.',
-    b: 'Un solo botón "Menú" que abre una pantalla completa elegante. Cada sección es un capítulo con tarjetas grandes que se deslizan.',
-    c: 'La portada son dos puertas: Podología o Inyectables. Al entrar, cada mundo tiene su propio menú corto y sus propios colores.'
-  };
-  function pick(o){
-    document.documentElement.style.overflow = '';
-    document.querySelectorAll('[data-opt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.opt === o));
-    $('optInfo').textContent = INFO[o];
-    ({ a: () => optA('inicio'), b: () => optB('inicio'), c: () => optC('inicio') })[o]();
-    try { history.replaceState(null, '', '#' + o); } catch (e) {}
-  }
-  document.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { pick(b.dataset.opt); scrollTo(0, 0); });
-  pick(['a', 'b', 'c'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'a');
+  optC('inicio');
 })();
-</script>
-</body></html>
+</script></html>
