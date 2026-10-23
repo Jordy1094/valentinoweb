@@ -1,0 +1,486 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Valentino Opciones de Menú</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: three ways to split the clinic site into sections; one shared premium-clinic palette, a selector bar on top */
+:root{
+  --paper:#F6FAF8;
+  --mist:#E6F2ED;
+  --film:#CDEEE2;
+  --mint:#8ED8C1;
+  --turq:#0B7F7C;
+  --ink:#0B2B30;
+  --ink-2:#143C42;
+  --inj:#07605D;
+  --text:#0F2F33;
+  --text-2:#4A6669;
+  --on-ink:#EAF6F2;
+  --on-ink-2:#A9CCC6;
+  --line:#CFE3DC;
+  --display:'Bodoni Moda','Didot','Bodoni 72',Georgia,serif;
+  --body:'Hanken Grotesk','Avenir Next','Segoe UI',system-ui,sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.A-row img,.C-card img,.A-photo img,.B-hero-img img{height:auto}
+body{background:var(--paper);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--turq);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.06;letter-spacing:-.01em;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:999px;border:1.5px solid transparent;font-weight:600;font-size:16px;text-decoration:none;background:none;transition:background .3s,color .3s,border-color .3s,transform .3s var(--ease)}
+.btn:active{transform:scale(.98)}
+.b-ink{background:var(--ink);color:var(--on-ink)}.b-ink:hover{background:var(--ink-2)}
+.b-mint{background:var(--mint);color:var(--ink)}.b-mint:hover{background:#A9E4D2}
+.b-line{border-color:currentColor}
+.small{font-size:14.5px;color:var(--text-2)}
+.ref{position:absolute;left:12px;bottom:10px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(11,43,48,.62);color:#fff}
+
+/* Selector de opciones */
+.picker{background:var(--ink);color:var(--on-ink);padding-block:14px}
+.picker .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.picker strong{font-family:var(--display);font-weight:500;font-size:19px;letter-spacing:.04em}
+.picker .opts{display:flex;gap:6px;flex-wrap:wrap}
+.picker button{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(169,204,198,.4);background:none;color:var(--on-ink);font-weight:600;font-size:14.5px}
+.picker button[aria-pressed="true"]{background:var(--mint);border-color:var(--mint);color:var(--ink)}
+.picker p{flex:1 1 280px;min-width:0;font-size:14px;color:var(--on-ink-2)}
+
+/* Movimiento: titulares que suben palabra por palabra, fotos que se descubren */
+.words .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.words .w>span{display:inline-block;animation:wup .9s var(--ease) both;animation-delay:calc(var(--i) * 55ms + 80ms)}
+@keyframes wup{from{transform:translateY(105%)}}
+.reveal{animation:clipin 1.2s var(--ease) both .15s}
+@keyframes clipin{from{clip-path:inset(12% 12% 12% 12% round 28px);transform:scale(1.06)}to{clip-path:inset(0 0 0 0 round 28px)}}
+.rise{animation:rise .8s var(--ease) both;animation-delay:var(--d,.25s)}
+@keyframes rise{from{transform:translateY(18px);opacity:0}}
+.view{animation:vin .6s var(--ease) both}
+@keyframes vin{from{opacity:0}}
+
+/* Ficha de servicio (compartida) */
+.sheet{position:fixed;inset:0;z-index:80;display:flex;justify-content:flex-end}
+.sheet-back{position:absolute;inset:0;background:rgba(11,43,48,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:vin .3s both}
+.sheet-panel{position:relative;width:min(580px,100%);height:100%;overflow-y:auto;overscroll-behavior:contain;background:var(--paper);animation:sin .55s var(--ease) both;padding-bottom:120px}
+.sheet-panel.dk{background:#06504E;color:#fff}
+@keyframes sin{from{transform:translateX(48px);opacity:0}}
+.sheet-x{position:sticky;top:max(12px,env(safe-area-inset-top,0px));float:right;margin:12px 12px 0 0;z-index:2;width:46px;height:46px;border-radius:50%;border:none;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 6px 18px rgba(11,43,48,.25)}
+.sheet-img{position:relative;aspect-ratio:3/2;margin-top:-58px}
+.sheet-img img{width:100%;height:100%;object-fit:cover;display:block}
+.sheet-body{padding:26px 24px 0;display:flex;flex-direction:column;gap:14px}
+.sheet-body h2{font-size:clamp(30px,6vw,42px)}
+.sheet-body .hook{font-family:var(--display);font-style:italic;font-size:19px}
+.sheet-body p,.sheet-body ul{color:var(--text-2)}
+.dk .sheet-body p,.dk .sheet-body ul{color:#D6F1EC}
+.sheet-body h3{font-size:23px;margin-top:12px}
+.sheet-body ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.sheet-body ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:st}
+.sheet-body ol li{counter-increment:st;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px}
+.sheet-body ol li::before{content:counter(st);width:36px;height:36px;border-radius:50%;background:var(--film);color:var(--ink);display:grid;place-items:center;font-family:var(--display);font-size:18px}
+.sheet-body ol b{display:block}
+.sheet-body ol span{color:var(--text-2)}
+.dk .sheet-body ol span{color:#D6F1EC}
+.warn{padding:14px 16px;border-radius:14px;background:#FFF6E5;color:#5B4313!important;font-size:15px}
+.sheet-cta{position:fixed;bottom:0;right:0;width:min(580px,100%);padding:14px 24px calc(14px + env(safe-area-inset-bottom,0px));background:rgba(246,250,248,.96);display:flex;flex-direction:column;gap:8px}
+.dk .sheet-cta{background:rgba(6,80,78,.96)}
+.sheet-cta p{font-size:14px;color:var(--text-2)}
+.dk .sheet-cta p{color:#D6F1EC}
+
+/* Reserva compacta (compartida) */
+.mini-book{display:grid;gap:18px;max-width:560px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;padding:6px 16px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:15px}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.mini-book label{font-weight:700;font-size:15px;display:block;margin-bottom:8px}
+.mini-book select,.mini-book input{width:100%;min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:#fff;padding:0 14px;font-size:16px}
+.okmsg{padding:14px 16px;border-radius:14px;background:var(--film);font-weight:600}
+
+/* ======================= Opción A: menú fijo, una sección a la vez ======================= */
+.A-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:rgba(246,250,248,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.A-top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;border:0;background:none;padding:0;color:inherit}
+.brand i{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;font-family:var(--display);font-style:italic;font-size:22px}
+.brand b{font-family:var(--display);font-weight:500;font-size:20px;letter-spacing:.22em}
+.A-nav{display:flex;gap:4px}
+.A-nav button{position:relative;min-height:44px;padding:0 14px;border:0;background:none;font-weight:600;font-size:15px;color:var(--text-2)}
+.A-nav button::after{content:"";position:absolute;left:14px;right:14px;bottom:6px;height:2px;border-radius:2px;background:var(--turq);transform:scaleX(0);transition:transform .45s var(--ease)}
+.A-nav button[aria-current="page"]{color:var(--ink)}
+.A-nav button[aria-current="page"]::after{transform:scaleX(1)}
+.A-tabs{display:none}
+.A-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;padding-block:64px 56px}
+.A-hero h1{font-size:clamp(44px,6.4vw,88px)}
+.A-hero h1 em{font-style:italic;color:var(--turq)}
+.A-hero .copy{display:flex;flex-direction:column;gap:22px;min-width:0}
+.A-hero .copy p{font-size:19px;color:var(--text-2);max-width:40ch}
+.A-photo{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/5;max-width:100%}
+.A-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.A-doors{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-bottom:80px}
+.A-door{position:relative;display:flex;flex-direction:column;gap:8px;text-align:left;padding:28px;border-radius:24px;border:0;min-height:200px;justify-content:flex-end;overflow:hidden;transition:transform .5s var(--ease)}
+.A-door:hover{transform:translateY(-4px)}
+.A-door b{font-family:var(--display);font-weight:400;font-size:34px}
+.A-door span{font-size:15px}
+.A-door.p{background:var(--film);color:var(--ink)}
+.A-door.i{background:var(--inj);color:#fff}
+.A-door svg{position:absolute;right:24px;top:24px}
+.A-sec{padding-block:56px 96px}
+.A-sec h1{font-size:clamp(40px,5.4vw,72px)}
+.A-sec .lead{font-size:19px;color:var(--text-2);max-width:52ch;margin-top:16px}
+.A-filter{display:flex;gap:8px;flex-wrap:wrap;margin-top:32px}
+.A-filter button{min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14.5px}
+.A-filter button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.A-list{margin-top:24px;border-top:1px solid var(--line)}
+.A-row{width:100%;display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:20px;align-items:center;padding:16px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;transition:background .3s,padding .45s var(--ease)}
+.A-row:hover{background:#fff;padding-inline:14px}
+.A-row img{width:96px;aspect-ratio:3/2;object-fit:cover;border-radius:12px}
+.A-row b{display:block;font-family:var(--display);font-weight:500;font-size:23px;line-height:1.15}
+.A-row span{font-size:14.5px;color:var(--text-2)}
+.A-row svg{color:var(--turq)}
+.A-sec.inj{background:var(--inj);color:#fff}
+.A-sec.inj .lead{color:#D6F1EC}
+.A-sec.inj .A-list,.A-sec.inj .A-row{border-color:rgba(255,255,255,.18)}
+.A-sec.inj .A-row span{color:#D6F1EC}.A-sec.inj .A-row svg{color:var(--mint)}
+.A-sec.inj .A-row:hover{background:rgba(255,255,255,.06)}
+.pro{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px;align-items:center;margin-top:36px}
+.pro-frame{aspect-ratio:4/5;border-radius:200px 200px 24px 24px;background:var(--film);border:2px dashed var(--line);display:grid;place-items:center;color:var(--turq);font-weight:600;font-size:14.5px;text-align:center;padding:24px;max-width:100%}
+
+/* ======================= Opción B: menú a pantalla completa ======================= */
+.B-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;pointer-events:none}.B-top button{pointer-events:auto}
+.B-top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:76px}
+.B-menu-btn{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 8px 0 20px;border-radius:999px;border:0;background:var(--ink);color:var(--on-ink);font-weight:600;font-size:15px}
+.B-menu-btn i{width:34px;height:34px;border-radius:50%;background:var(--mint);display:grid;place-items:center}
+.B-menu-btn i span{display:block;width:14px;height:1.6px;background:var(--ink);box-shadow:0 -5px 0 var(--ink),0 5px 0 var(--ink);transition:transform .4s var(--ease),box-shadow .3s}
+.B-open .B-menu-btn i span{transform:rotate(45deg);box-shadow:none}
+.B-open .B-menu-btn i span::after{content:"";display:block;width:14px;height:1.6px;background:var(--ink);transform:rotate(90deg)}
+.B-open .B-top{background:transparent!important;position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px)}.B-open .B-top .brand{color:var(--on-ink)!important}
+.B-overlay{position:fixed;inset:0;z-index:35;background:var(--ink);color:var(--on-ink);clip-path:circle(0% at calc(100% - 60px) 38px);transition:clip-path .8s var(--ease);visibility:hidden}
+.B-open .B-overlay{clip-path:circle(150% at calc(100% - 60px) 38px);visibility:visible}
+.B-overlay .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:48px;align-items:center;height:100%;padding-block:96px 40px}
+.B-links{display:flex;flex-direction:column;gap:2px}
+.B-links button{display:flex;align-items:baseline;gap:16px;border:0;background:none;color:var(--on-ink);text-align:left;padding:6px 0;font-family:var(--display);font-size:clamp(40px,6.6vw,84px);line-height:1.05;transition:color .3s,transform .5s var(--ease)}
+.B-links button small{font-family:var(--body);font-size:14px;color:var(--on-ink-2);letter-spacing:.06em}
+.B-links button:hover{color:var(--mint);transform:translateX(10px)}
+.B-links button[aria-current="page"]{color:var(--mint);font-style:italic}
+.B-open .B-links button{animation:wup .8s var(--ease) both;animation-delay:calc(var(--i) * 60ms + 200ms)}
+.B-prev{position:relative;aspect-ratio:4/5;border-radius:28px;overflow:hidden;background:var(--ink-2);max-width:100%}
+.B-prev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s,transform 1.2s var(--ease)}
+.B-info{margin-top:18px;font-size:14.5px;color:var(--on-ink-2)}
+.B-chapter{padding-block:32px 96px}
+.B-chapter h1{font-size:clamp(46px,8vw,120px);line-height:.98}
+.B-chapter h1 em{font-style:italic;color:var(--turq)}
+.B-kicker-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:28px}
+.B-hero-img{position:relative;margin-top:44px;border-radius:28px;overflow:hidden;aspect-ratio:21/9;max-width:100%}
+.B-hero-img img{width:100%;height:100%;object-fit:cover;display:block}
+.B-rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 2px 18px;margin-top:40px;scrollbar-width:none}
+.B-rail::-webkit-scrollbar{display:none}
+.B-card{flex:none;width:min(78vw,380px);scroll-snap-align:start;border:0;padding:0;background:none;text-align:left;display:flex;flex-direction:column;gap:12px}
+.B-card .ph{position:relative;aspect-ratio:4/5;border-radius:24px;overflow:hidden}
+.B-card .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1s var(--ease)}
+.B-card:hover .ph img{transform:scale(1.05)}
+.B-card .ph em{position:absolute;left:18px;top:14px;font-family:var(--display);font-size:15px;color:#fff;background:rgba(11,43,48,.5);padding:3px 10px;border-radius:999px;font-style:normal}
+.B-card b{font-family:var(--display);font-weight:500;font-size:25px;line-height:1.12}
+.B-card span{font-size:14.5px;color:var(--text-2);margin-top:-6px}
+.B-railnav{display:flex;gap:8px}
+.B-railnav button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ink);background:none;display:grid;place-items:center}
+.B-dark{background:var(--inj);color:#fff}
+.B-dark .B-card span{color:#D6F1EC}
+.B-dark .B-railnav button{border-color:#fff;color:#fff}
+.B-dark h1 em{color:var(--mint)}
+
+/* ======================= Opción C: dos puertas ======================= */
+.C-top{position:absolute;top:auto;left:0;right:0;z-index:20}
+.C-top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:76px;gap:10px}
+.C-top nav{display:flex;gap:6px}
+.C-top nav button{min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(11,43,48,.25);background:rgba(255,255,255,.7);font-weight:600;font-size:14.5px;backdrop-filter:blur(6px)}
+.C-doors{display:flex;min-height:min(760px,calc(100svh - 70px));gap:0}
+.C-door{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:120px max(28px,4vw) 48px;overflow:hidden;border:0;text-align:left;transition:flex-grow .9s var(--ease)}
+.C-door:hover{flex-grow:1.35}
+.C-door .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease),opacity .6s;opacity:.32}
+.C-door:hover .bg{transform:scale(1.06);opacity:.42}
+.C-door.p{background:var(--film);color:var(--ink)}
+.C-door.i{background:var(--inj);color:#fff}
+.C-door.i .bg{opacity:.28;mix-blend-mode:luminosity}
+.C-door>*:not(.bg){position:relative}
+.C-door small{font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;order:2}
+.C-door h2{font-size:clamp(46px,6.6vw,96px);order:1}
+.C-door p{font-size:17px;max-width:34ch;order:3}
+.C-door .go{order:4;display:inline-flex;align-items:center;gap:10px;font-weight:600}
+.C-door .go i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;transition:transform .5s var(--ease)}
+.C-door.i .go i{background:var(--mint);color:var(--ink)}
+.C-door:hover .go i{transform:translateX(6px)}
+.C-world{min-height:100svh}
+.C-world.p{background:var(--paper)}
+.C-world.i{background:var(--inj);color:#fff}
+.C-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:25;background:inherit;border-bottom:1px solid rgba(11,43,48,.1)}
+.C-world.i .C-bar{border-color:rgba(255,255,255,.15)}
+.C-bar .wrap{display:flex;align-items:center;gap:14px;min-height:72px}
+.C-back{width:46px;height:46px;flex:none;border-radius:50%;border:1.5px solid currentColor;background:none;display:grid;place-items:center}
+.C-bar b{font-family:var(--display);font-weight:500;font-size:22px;margin-right:auto}
+.C-sub{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.C-sub button{flex:none;min-height:42px;padding:0 14px;border-radius:999px;border:0;background:none;font-weight:600;font-size:14.5px;opacity:.7}
+.C-sub button[aria-current="page"]{opacity:1;background:var(--ink);color:#fff}
+.C-world.i .C-sub button[aria-current="page"]{background:#fff;color:var(--inj)}
+.C-head{padding-block:56px 32px}
+.C-head h1{font-size:clamp(42px,6vw,84px)}
+.C-head p{font-size:19px;max-width:52ch;margin-top:16px;opacity:.85}
+.C-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;padding-bottom:96px}
+.C-card{position:relative;display:flex;flex-direction:column;text-align:left;border:0;padding:0;border-radius:22px;overflow:hidden;background:#fff;color:var(--text);box-shadow:0 24px 44px -32px rgba(11,43,48,.5);transition:transform .5s var(--ease)}
+.C-card:hover{transform:translateY(-6px)}
+.C-card img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
+.C-card b{font-family:var(--display);font-weight:500;font-size:21px;line-height:1.15;padding:14px 18px 4px}
+.C-card span{font-size:14px;color:var(--text-2);padding:0 18px 18px}
+.C-world.i .C-card{background:#0A6B68;color:#fff}.C-world.i .C-card span{color:#D6F1EC}
+.C-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:96px}
+.C-step{padding:26px;border-radius:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);display:flex;flex-direction:column;gap:10px}
+.C-step b{font-family:var(--display);font-size:44px;font-style:italic;color:var(--mint);font-weight:400;line-height:1}
+.C-step h3{font-size:24px}
+.C-step p{color:#D6F1EC}
+.C-world.p .C-step{background:#fff;border-color:var(--line)}
+.C-world.p .C-step p{color:var(--text-2)}
+.C-world.p .C-step b{color:var(--turq)}
+.C-world .mini-book{padding-bottom:96px}
+.C-world.i .chip{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
+.C-world.i .chip[aria-pressed="true"]{background:#fff;color:var(--inj)}
+
+@media (max-width:880px){
+  .A-nav{display:none}
+  .A-tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;justify-content:space-around;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:rgba(246,250,248,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+  .A-tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;border:0;background:none;font-size:11.5px;font-weight:600;color:var(--text-2);padding:4px 2px}
+  .A-tabs button svg{width:22px;height:22px}
+  .A-tabs button[aria-current="page"]{color:var(--ink)}
+  .A-tabs button[aria-current="page"] svg{color:var(--turq)}
+  .A-hero{grid-template-columns:minmax(0,1fr);gap:28px;padding-block:32px 36px}
+  .A-photo{aspect-ratio:4/3}
+  .A-doors{grid-template-columns:minmax(0,1fr);padding-bottom:110px}
+  .A-sec{padding-block:36px 120px}
+  .A-row{grid-template-columns:76px minmax(0,1fr) auto;gap:14px}
+  .A-row img{width:76px}
+  .A-row b{font-size:20px}
+  .pro{grid-template-columns:minmax(0,1fr)}
+  .pro-frame{max-width:300px}
+  .B-overlay .wrap{grid-template-columns:minmax(0,1fr);align-items:start;padding-top:110px}
+  .B-prevbox{display:none}
+  .B-menu-btn{padding-left:16px}
+  .B-hero-img{aspect-ratio:4/3}
+  .C-doors{flex-direction:column;min-height:0}
+  .C-door{min-height:360px;padding:96px 22px 32px}
+  .C-door.i{padding-top:40px}
+  .C-door:hover{flex-grow:1}
+  .C-top nav button:first-child{display:none}
+  .C-steps{grid-template-columns:minmax(0,1fr)}
+  .C-bar b{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+}
+</style></head><body>
+
+<div class="picker">
+  <div class="wrap">
+    <strong>VALENTINO</strong>
+    <div class="opts" role="group" aria-label="Elegir maqueta">
+      <button type="button" data-opt="a" aria-pressed="true">Opción A</button>
+      <button type="button" data-opt="b" aria-pressed="false">Opción B</button>
+      <button type="button" data-opt="c" aria-pressed="false">Opción C</button>
+    </div>
+    <p id="optInfo"></p>
+  </div>
+</div>
+<div id="app"></div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
+  <div class="sheet-back" id="sheetBack"></div>
+  <div class="sheet-panel" id="sheetPanel">
+    <button type="button" class="sheet-x" id="sheetX" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    <div class="sheet-img"><img id="shImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><span class="ref">Imagen referencial</span></div>
+    <div class="sheet-body" id="shBody"></div>
+    <div class="sheet-cta"><p id="shCta"></p><button type="button" class="btn b-ink" id="shBook">Reservar este servicio</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DATA = {"pod":[{"id":"fresado","word":"FRESADO","time":"40 min","title":"Corte y fresado de uñas","hook":"Cuida tus uñas desde la raíz de las molestias.","intro":["Las uñas de los pies soportan presión constante al caminar y dentro del calzado. Cuando crecen demasiado, se cortan de forma incorrecta o presentan bordes irregulares, pueden provocar dolor, enganches, pequeñas lesiones e incluso favorecer que la uña se clave en la piel.","El servicio de corte y fresado de uñas está diseñado para mantenerlas limpias, cuidadas y con una forma adecuada, teniendo en cuenta las características de cada pie."],"when":{"h":"¿Cuándo necesitas este servicio?","items":["Si te cuesta cortarte las uñas de los pies.","Si tienes uñas gruesas, duras o difíciles de manejar.","Si notas molestias al usar zapatos cerrados.","Si tus uñas se rompen, se enganchan en los calcetines o tienen bordes incómodos.","Si buscas un cuidado profesional y preventivo de tus pies."]},"how":{"h":"¿Cómo se realiza el tratamiento?","items":[{"b":"Evaluación de las uñas","t":"se revisa su longitud, grosor, forma y estado general."},{"b":"Corte técnico","t":"se recorta la uña de forma cuidadosa, evitando cortes excesivos y lesiones en la piel."},{"b":"Fresado y limado","t":"se suavizan los bordes y, cuando es necesario, se reduce el grosor de la uña con instrumental apropiado."},{"b":"Revisión final","t":"se comprueba que no queden bordes que generen molestias y se ofrecen recomendaciones para el cuidado en casa."}]},"ben":{"h":"¿Qué beneficios puedes obtener?","items":["Uñas más cómodas, mejor cuidadas y con menor riesgo de lesiones relacionadas con un corte inadecuado. La técnica se adapta a cada paciente, especialmente cuando existen dificultades de movilidad o uñas problemáticas."]},"cta":"Da el primer paso hacia unos pies más cómodos. Agenda tu evaluación podológica y recibe el cuidado que tus uñas necesitan.","img":"s/fresado.webp","kind":"salud","cat":"Uñas"},{"id":"encarnada","word":"UÑERO","time":"45 a 60 min","title":"Tratamiento de uña encarnada (uñero)","hook":"Alivia la molestia de esa uña que parece clavarse en tu piel.","intro":["Una uña encarnada aparece cuando uno de sus bordes penetra o presiona la piel que la rodea. Puede causar dolor al caminar, enrojecimiento, inflamación y, en algunos casos, secreción o infección. Incluso el roce de una sábana o el uso de zapatos puede convertirse en una molestia constante.","Atenderla a tiempo ayuda a evitar que el problema avance. El tratamiento dependerá de la profundidad del borde, la inflamación y la presencia de infección."],"when":{"h":"¿Cómo saber si necesitas atención?","items":["Sientes dolor en uno de los lados de la uña.","La piel alrededor está roja, hinchada o sensible.","Te molesta apoyar el pie o usar calzado.","El problema se repite en el mismo dedo.","Has intentado cortar la esquina de la uña y la molestia continúa."]},"how":{"h":"¿Cómo se realiza el tratamiento?","items":[{"b":"Evaluación del dedo","t":"se identifica el borde afectado y se comprueba si hay inflamación, tejido lesionado o signos de infección."},{"b":"Limpieza de la zona","t":"se prepara el área con medidas de higiene y antisepsia adecuadas."},{"b":"Tratamiento del borde","t":"cuando está indicado, el profesional libera o retira cuidadosamente el fragmento que se clava, evitando maniobras innecesarias sobre el tejido."},{"b":"Corrección y protección","t":"según el caso, puede utilizarse un dispositivo de ortonixia —como un bracket corrector— para ayudar a modificar la curvatura de la uña."},{"b":"Indicaciones posteriores","t":"se explica cómo cuidar el dedo, qué calzado utilizar y cuándo regresar a revisión."}]},"ben":{"h":"¿Qué beneficios puedes obtener?","items":["Disminuir el dolor, mejorar la comodidad al caminar y reducir la posibilidad de que el problema se repita. La ortonixia es una opción para determinados casos; no todos los uñeros pueden tratarse con ella. Si existe una infección importante, una lesión avanzada o recurrencias persistentes, puede ser necesaria una valoración médica y, en ocasiones, un procedimiento quirúrgico."]},"cta":"No esperes a que cada paso duela. Solicita una evaluación para identificar el tratamiento más adecuado para tu uña.","img":"s/encarnada.webp","kind":"salud","cat":"Uñas"},{"id":"hongos","word":"HONGOS","time":"40 min","title":"Tratamiento de hongos en las uñas (onicomicosis)","hook":"Recupera el cuidado de tus uñas y evita que el problema avance.","intro":["Los hongos en las uñas pueden producir cambios de color, engrosamiento, fragilidad, deformación y acumulación de material debajo de la uña. El problema puede avanzar lentamente y afectar a otras uñas si no se identifica y trata correctamente.","Sin embargo, no todas las uñas amarillas o deformadas tienen hongos. Por eso, una evaluación profesional es importante antes de iniciar un tratamiento."],"when":{"h":"¿Cuándo conviene consultar?","items":["Si una o varias uñas presentan manchas amarillas, blanquecinas o marrones.","Si la uña se vuelve gruesa, quebradiza o se desmorona.","Si se acumula material debajo de la uña.","Si notas que la alteración aumenta con el tiempo.","Si el aspecto de tus uñas te incomoda o dificulta el uso de calzado."]},"how":{"h":"¿Cómo se realiza el tratamiento?","items":[{"b":"Evaluación de la uña","t":"se revisan el color, el grosor, la textura y la extensión de la alteración."},{"b":"Confirmación cuando corresponde","t":"el profesional puede recomendar una prueba de laboratorio para distinguir una infección por hongos de otras enfermedades de la uña."},{"b":"Fresado controlado","t":"si está indicado, se reduce el grosor de la uña afectada para facilitar su cuidado y disminuir las molestias."},{"b":"Tratamiento antifúngico","t":"se orienta sobre productos tópicos o sobre la necesidad de una consulta médica para valorar medicamentos por vía oral."},{"b":"Seguimiento","t":"se revisa la evolución y se refuerzan las medidas para mantener los pies secos, cuidar el calzado y evitar reinfecciones."}]},"ben":{"h":"¿Qué beneficios puedes obtener?","items":["Mejorar el grosor y la comodidad de la uña, controlar la infección cuando se utiliza el tratamiento apropiado y favorecer el crecimiento de una uña más sana. La recuperación suele ser gradual, porque la uña del pie necesita varios meses para renovarse.","El fresado por sí solo no elimina necesariamente los hongos y los tratamientos no garantizan una curación inmediata."]},"cta":"Tus uñas también merecen atención. Agenda una evaluación y descubre qué está causando los cambios en su apariencia.","img":"s/hongos.webp","kind":"salud","cat":"Uñas"},{"id":"engrosadas","word":"GROSOR","time":"40 min","title":"Tratamiento de uñas engrosadas","hook":"Vuelve a sentirte cómodo con tus uñas, incluso si están demasiado gruesas.","intro":["Las uñas engrosadas pueden aparecer por el envejecimiento, los golpes repetidos, la presión del calzado, ciertas enfermedades de las uñas o las infecciones por hongos. Al aumentar su grosor, pueden generar presión dentro del zapato, dolor al caminar y dificultades para cortarlas en casa.","El tratamiento podológico permite reducir el exceso de grosor de forma controlada y mejorar la comodidad del paciente."],"when":{"h":"¿Cómo saber si necesitas este servicio?","items":["Tus uñas están duras y cuesta mucho cortarlas.","Sientes presión o dolor dentro del calzado.","Las uñas han cambiado de forma o se curvan demasiado.","Se enganchan con facilidad o se acumula material debajo.","Necesitas ayuda para mantenerlas en buenas condiciones."]},"how":{"h":"¿Cómo se realiza el tratamiento?","items":[{"b":"Evaluación inicial","t":"se identifica qué uñas están afectadas y se buscan posibles causas del engrosamiento."},{"b":"Preparación de la zona","t":"se limpia el pie y se selecciona el instrumental adecuado."},{"b":"Reducción del grosor","t":"se utiliza un equipo de fresado podológico para retirar gradualmente el exceso de material ungueal."},{"b":"Pulido y acabado","t":"se suaviza la superficie y se revisan los bordes para evitar puntos de presión."},{"b":"Recomendaciones personalizadas","t":"se indican cuidados y controles según la causa del engrosamiento."}]},"ben":{"h":"¿Qué beneficios puedes obtener?","items":["Mayor comodidad dentro del calzado, uñas más fáciles de mantener y menor presión sobre los dedos. Si el engrosamiento está relacionado con hongos u otra enfermedad, también será necesario tratar o evaluar esa causa."]},"cta":"No tienes que acostumbrarte a unas uñas incómodas. Reserva tu cita y recibe un cuidado adaptado al estado de tus pies.","img":"s/engrosadas.webp","kind":"salud","cat":"Uñas"},{"id":"callos","word":"CALLOS","time":"40 min","title":"Retiro de callos y durezas","hook":"Camina con mayor comodidad y deja atrás las molestias causadas por la piel endurecida.","intro":["Los callos y las durezas aparecen cuando la piel recibe presión o fricción repetida. Son frecuentes en los talones, la planta del pie y los dedos. Aunque pueden parecer un problema únicamente estético, algunos producen dolor, sensación de tener una piedra dentro del zapato o molestias al apoyar el peso del cuerpo.","El retiro profesional permite reducir el exceso de piel endurecida y evaluar qué está provocando la presión."],"when":{"h":"¿Cuándo necesitas este servicio?","items":["Notas zonas amarillentas, gruesas o ásperas en los pies.","Sientes dolor al pisar o permanecer de pie.","Tienes una lesión dura y localizada en un dedo o en la planta.","Las durezas reaparecen poco después de retirarlas.","La piel se agrieta o se vuelve incómoda con el calzado."]},"how":{"h":"¿Cómo se realiza el tratamiento?","items":[{"b":"Evaluación de la piel","t":"se localizan las zonas endurecidas y se determina si corresponden a callos, durezas u otra lesión."},{"b":"Identificación de la presión","t":"se revisa el calzado y la distribución del apoyo para detectar posibles causas."},{"b":"Reducción controlada","t":"el profesional retira el exceso de piel mediante instrumental apropiado, sin profundizar innecesariamente."},{"b":"Suavizado e hidratación","t":"se acondiciona la piel con productos adecuados para su estado."},{"b":"Prevención","t":"se ofrecen recomendaciones sobre calzado, hidratación y posibles medidas para reducir la presión."}]},"ben":{"h":"¿Qué beneficios puedes obtener?","items":["Disminución de las molestias, piel más suave y mayor comodidad al caminar. Para evitar que las durezas vuelvan a aparecer, es importante corregir la fricción o presión que las produce.","Las personas con diabetes, pérdida de sensibilidad o problemas de circulación no deben intentar retirar callos con cuchillas, tijeras o productos cáusticos en casa."]},"cta":"Cada paso importa. Agenda tu evaluación y descubre cómo cuidar tus pies sin recurrir a soluciones agresivas.","img":"s/callos.webp","kind":"salud","cat":"Piel"},{"id":"talon","word":"TALONES","time":"40 min","title":"Tratamiento de grietas en los talones","hook":"Dale a tus talones el cuidado que necesitan para recuperar suavidad y protección.","intro":["La piel de los talones soporta gran parte del peso del cuerpo. Cuando se reseca y pierde elasticidad, puede endurecerse y abrirse en pequeñas fisuras. Si las grietas se profundizan, pueden causar dolor, sangrado y facilitar la entrada de microorganismos.","El tratamiento ayuda a retirar el exceso de piel endurecida cuando es seguro hacerlo y a mejorar la hidratación de la zona."],"when":{"h":"¿Cuándo conviene realizarlo?","items":["Tus talones están muy secos o ásperos.","Aparecen líneas profundas o pequeñas fisuras.","Sientes tirantez al caminar.","La piel se engancha en los calcetines.","Las grietas reaparecen pese a utilizar cremas hidratantes."]},"how":{"h":"¿Cómo se realiza el tratamiento?","items":[{"b":"Evaluación del talón","t":"se observa la profundidad de las grietas y el estado de la piel."},{"b":"Limpieza cuidadosa","t":"se prepara la zona sin frotar agresivamente las fisuras."},{"b":"Retiro selectivo de durezas","t":"si corresponde, se reduce con cuidado el exceso de piel que rodea las grietas."},{"b":"Hidratación intensiva","t":"se aplican productos reparadores adecuados, como cremas emolientes con urea en la concentración indicada."},{"b":"Plan de mantenimiento","t":"se recomienda una rutina de hidratación, calzado apropiado y revisiones si el problema persiste."}]},"ben":{"h":"¿Qué beneficios puedes obtener?","items":["Piel más flexible, menor sensación de tirantez y mejoría progresiva de las grietas superficiales. Las fisuras profundas, sangrantes, infectadas o muy dolorosas requieren valoración sanitaria antes de realizar un tratamiento estético o de exfoliación."]},"cta":"No dejes que la resequedad se convierta en una molestia diaria. Solicita tu cita y comienza a cuidar tus talones de forma adecuada.","img":"s/talon.webp","kind":"salud","cat":"Piel"},{"id":"diabetico","word":"DIABÉTICO","time":"60 min","title":"Podología para pie diabético","hook":"La prevención empieza por conocer y revisar tus pies.","intro":["La diabetes puede afectar la sensibilidad, la circulación y la capacidad de cicatrización. Esto significa que una pequeña herida, una ampolla o una uña mal cortada puede pasar inadvertida y convertirse en una complicación importante.","La atención podológica preventiva busca detectar cambios a tiempo, mantener las uñas y la piel en buenas condiciones y ayudar a reducir el riesgo de lesiones."],"when":{"h":"¿Por qué es importante este servicio?","items":["Puedes tener menos sensibilidad y no notar una herida.","Las lesiones pueden tardar más en cicatrizar.","La presión del calzado puede producir ampollas o úlceras.","Los cambios en las uñas y la piel pueden requerir atención especializada.","Una revisión periódica permite identificar señales de alarma antes de que el problema avance."]},"how":{"h":"¿Cómo se realiza la atención?","items":[{"b":"Historia y evaluación del pie","t":"se revisan antecedentes, estado de la piel, uñas, deformidades y zonas de presión."},{"b":"Revisión de riesgos","t":"se comprueba la sensibilidad y se evalúa la necesidad de una valoración médica de la circulación y otros aspectos."},{"b":"Cuidado de uñas y piel","t":"cuando es seguro y está indicado, se realiza un corte cuidadoso y se atienden durezas sin provocar heridas."},{"b":"Prevención de lesiones","t":"se asesora sobre calzado, inspección diaria de los pies, hidratación apropiada y protección de la piel."},{"b":"Seguimiento individualizado","t":"la frecuencia de las revisiones depende del nivel de riesgo y de las indicaciones del equipo sanitario."}]},"ben":{"h":"¿Qué beneficios puedes obtener?","items":["Mayor vigilancia de la salud de tus pies, detección temprana de problemas y orientación para reducir riesgos. La atención podológica no sustituye el control médico de la diabetes ni garantiza que todas las complicaciones puedan prevenirse.","Si tienes una herida, enrojecimiento creciente, secreción, hinchazón o un pie repentinamente caliente, busca valoración médica urgente. No intentes retirar callos ni tratar lesiones por tu cuenta."]},"cta":"Tus pies merecen una atención especial. Agenda una evaluación preventiva adaptada a tus necesidades.","img":"s/diabetico.webp","kind":"salud","cat":"Cuidado especial"},{"id":"geriatrica","word":"MAYORES","time":"50 min","title":"Podología geriátrica","hook":"Cuidar los pies también es cuidar la independencia y la calidad de vida.","intro":["Con el paso de los años, las uñas pueden engrosarse, la piel puede resecarse y la movilidad puede dificultar el cuidado de los pies. También pueden aparecer cambios en la sensibilidad, el equilibrio o la circulación que hacen necesario prestar más atención a esta parte del cuerpo.","La podología geriátrica ofrece cuidados adaptados a las necesidades de los adultos mayores, con especial atención a la comodidad, la seguridad y la prevención de lesiones."],"when":{"h":"¿A quién puede ayudar?","items":["Personas a quienes les cuesta agacharse o alcanzar sus pies.","Adultos mayores con uñas gruesas o difíciles de cortar.","Personas con callosidades, durezas o resequedad.","Pacientes que necesitan ayuda para mantener la higiene de sus pies.","Personas con enfermedades crónicas que requieren vigilancia adicional."]},"how":{"h":"¿Cómo se realiza el servicio?","items":[{"b":"Evaluación individual","t":"se revisan la piel, las uñas, las molestias y la capacidad de cuidar los pies de forma autónoma."},{"b":"Identificación de riesgos","t":"se presta atención a la sensibilidad, la circulación, la movilidad y los antecedentes relevantes."},{"b":"Cuidado de las uñas","t":"se realiza el corte, limado y reducción del grosor cuando corresponde."},{"b":"Atención de la piel","t":"se tratan durezas y resequedad de manera segura, según las condiciones del paciente."},{"b":"Recomendaciones para el día a día","t":"se orienta sobre calzado estable, higiene, hidratación y señales que deben consultarse."}]},"ben":{"h":"¿Qué beneficios puedes obtener?","items":["Mayor comodidad al caminar, ayuda para mantener una buena higiene y menor riesgo de lesiones causadas por un cuidado inadecuado. Cada tratamiento se adapta a las condiciones y necesidades de la persona."]},"cta":"El bienestar no tiene edad. Reserva una cita para ti o para un familiar y ofrece a sus pies la atención que merecen.","img":"s/geriatrica.webp","kind":"salud","cat":"Cuidado especial"},{"id":"pisada","word":"PISADA","time":"60 min","title":"Evaluación de la pisada y plantillas personalizadas","hook":"Descubre cómo apoyas tus pies y qué puedes hacer para caminar con mayor comodidad.","intro":["La forma de apoyar los pies influye en cómo se distribuyen las cargas al caminar o permanecer de pie. En algunas personas, determinadas alteraciones biomecánicas pueden asociarse a molestias en los pies, los tobillos u otras zonas de las piernas.","Una evaluación de la pisada permite analizar el apoyo y el movimiento para determinar si existen factores que puedan beneficiarse de medidas correctivas."],"when":{"h":"¿Cuándo puede ser útil?","items":["Si sientes molestias recurrentes al caminar o estar de pie.","Si presentas dolor en el talón o en la planta del pie.","Si notas un desgaste desigual del calzado.","Si tienes necesidades específicas relacionadas con el deporte o la actividad diaria.","Si un profesional ha recomendado valorar el uso de plantillas."]},"how":{"h":"¿Cómo se realiza la evaluación?","items":[{"b":"Entrevista inicial","t":"se pregunta por las molestias, las actividades diarias, el tipo de calzado y los antecedentes relevantes."},{"b":"Examen del pie","t":"se observa su forma, movilidad, alineación y posibles zonas sensibles."},{"b":"Análisis de la pisada","t":"según las necesidades, se estudia el apoyo en posición estática y durante la marcha, mediante observación o equipos de medición."},{"b":"Interpretación de resultados","t":"se determina si los hallazgos guardan relación con las molestias y qué medidas podrían ayudar."},{"b":"Plan personalizado","t":"si están indicadas, se seleccionan o elaboran plantillas y se establecen controles para revisar su adaptación."}]},"ben":{"h":"¿Qué beneficios puedes obtener?","items":["Una mejor comprensión de tu forma de caminar, orientación para elegir el calzado y, en los casos indicados, una distribución de las cargas más adecuada. Las plantillas no son necesarias para todas las personas ni corrigen por sí solas cualquier problema postural."]},"cta":"Cada pisada cuenta. Agenda una evaluación y descubre qué opciones pueden ayudarte a moverte con más comodidad.","img":"s/pisada.webp","kind":"salud","cat":"Pisada"},{"id":"pedicura","word":"PEDICURA","time":"50 min","title":"Pedicura clínica","hook":"Limpieza, cuidado y bienestar para tus pies, con atención profesional.","intro":["La pedicura clínica combina el cuidado de las uñas y la piel con una revisión orientada a identificar problemas frecuentes. A diferencia de una pedicura exclusivamente estética, se prioriza la higiene, el estado de los tejidos y la aplicación de técnicas adecuadas a cada paciente.","Es una opción para quienes desean mantener sus pies bien cuidados y detectar cambios que puedan requerir atención."],"when":{"h":"¿Cuándo puedes solicitarla?","items":["Si deseas mantener las uñas limpias y bien perfiladas.","Si tienes pequeñas durezas o piel áspera.","Si necesitas ayuda para cuidar tus pies con regularidad.","Si buscas un servicio de cuidado podológico con atención individual.","Si quieres conocer mejor el estado general de tus uñas y tu piel."]},"how":{"h":"¿Cómo se realiza?","items":[{"b":"Revisión inicial","t":"se observa el estado de las uñas, la piel y las zonas que presentan molestias."},{"b":"Higiene y preparación","t":"se limpia el área y se utiliza instrumental debidamente procesado."},{"b":"Cuidado de las uñas","t":"se recortan y liman de forma adecuada a su forma y condición."},{"b":"Cuidado de la piel","t":"se tratan las durezas superficiales cuando es seguro y se acondiciona la piel."},{"b":"Acabado e indicaciones","t":"se finaliza con hidratación apropiada y recomendaciones de mantenimiento."}]},"ben":{"h":"¿Qué beneficios puedes obtener?","items":["Pies más limpios, uñas mejor cuidadas y piel más suave, además de orientación para mantener los resultados en casa.","La pedicura clínica no sustituye el tratamiento de una infección, una uña encarnada complicada o una lesión que requiera atención sanitaria específica."]},"cta":"Regálales a tus pies un cuidado completo. Reserva tu sesión y disfruta de una atención pensada para tu comodidad.","img":"s/pedicura.webp","kind":"salud","cat":"Piel"},{"id":"reconstruccion","word":"UÑAS","time":"45 min","title":"Reconstrucción de uñas","hook":"Mejora la apariencia de tus uñas con una reconstrucción adaptada a tu caso.","intro":["Una uña puede quedar incompleta, irregular o deformada después de un golpe, una lesión antigua o determinadas alteraciones ungueales. En algunos casos, una reconstrucción permite mejorar su aspecto y proteger parcialmente la superficie, siempre que la uña y los tejidos que la rodean estén en condiciones adecuadas.","Antes de realizarla, es importante conocer la causa del daño y descartar situaciones en las que cubrir la uña pueda empeorar el problema."],"when":{"h":"¿Cuándo puede ser una opción?","items":["Si una uña está parcialmente dañada o presenta irregularidades.","Si existe una pérdida parcial de la lámina ungueal.","Si deseas mejorar el aspecto de una uña deformada, una vez evaluada.","Si buscas una alternativa estética compatible con el cuidado de la uña natural."]},"how":{"h":"¿Cómo se realiza el procedimiento?","items":[{"b":"Evaluación de la uña","t":"se revisa su estado, el tejido circundante y la causa de la alteración."},{"b":"Preparación segura","t":"se limpia y acondiciona la superficie, evitando retirar tejido sano de forma innecesaria."},{"b":"Selección del material","t":"se elige un producto apropiado para el estado de la uña y la finalidad del procedimiento."},{"b":"Reconstrucción","t":"se aplica y moldea el material para mejorar el contorno y la apariencia."},{"b":"Revisión y mantenimiento","t":"se comprueba que no haya presión ni molestias y se indican los cuidados posteriores."}]},"ben":{"h":"¿Qué beneficios puedes obtener?","items":["Una apariencia más uniforme y una mejoría estética de la uña, en los casos adecuados. La reconstrucción no sustituye el tratamiento de hongos, infecciones o lesiones de la matriz ungueal, y no garantiza que la uña vuelva a crecer con su forma original.","Si hay sospecha de infección activa, dolor importante o una herida, primero debe evaluarse y tratarse el problema de base."]},"cta":"Vuelve a sentirte a gusto con tus pies. Consulta si la reconstrucción es adecuada para el estado de tus uñas.","img":"s/reconstruccion.webp","kind":"salud","cat":"Uñas"},{"id":"spa","word":"SPA","time":"45 min","title":"Spa de pies","hook":"Regálate una pausa para descansar y mimar tus pies.","intro":["Después de pasar muchas horas de pie, caminar largas distancias o utilizar calzado ajustado, es habitual sentir cansancio y notar la piel seca. El spa de pies es una experiencia de bienestar que combina cuidados suaves, hidratación y relajación.","Es una opción para quienes desean dedicar tiempo a sus pies y complementar su rutina habitual de cuidado."],"when":{"h":"¿Para quién está recomendado?","items":["Personas que desean relajarse después de una jornada activa.","Quienes tienen la piel seca o áspera, sin lesiones que contraindiquen el tratamiento.","Personas que buscan una experiencia de bienestar y cuidado personal.","Quienes desean complementar otros servicios de cuidado de los pies."]},"how":{"h":"¿Cómo se desarrolla la sesión?","items":[{"b":"Evaluación de la piel","t":"se comprueba que no existan heridas, infecciones o condiciones que desaconsejen el procedimiento."},{"b":"Preparación del tratamiento","t":"se acondiciona el espacio y se prepara el material con las medidas de higiene correspondientes."},{"b":"Limpieza suave","t":"cuando es apropiado, se realiza un baño breve con agua a temperatura segura."},{"b":"Exfoliación e hidratación","t":"se acondiciona la piel de manera suave y se aplica una crema hidratante adecuada."},{"b":"Finalización relajante","t":"se completa la sesión con cuidados de bienestar y recomendaciones para mantener la piel hidratada."}]},"ben":{"h":"¿Qué beneficios puedes obtener?","items":["Sensación de descanso, piel más suave y un momento dedicado a tu bienestar. El spa no es un tratamiento para infecciones, heridas, hongos o problemas circulatorios; las personas con diabetes, pérdida de sensibilidad o alteraciones de la circulación deben consultar antes de recibir baños calientes o exfoliaciones."]},"cta":"Tus pies también necesitan una pausa. Reserva tu sesión y convierte su cuidado en un momento para ti.","img":"s/spa.webp","kind":"bienestar","cat":"Bienestar"},{"id":"reflexologia","word":"RELAX","time":"40 min","title":"Reflexología podal","hook":"Dedica un momento a relajarte a través de un masaje en los pies.","intro":["La reflexología podal es una práctica de bienestar que utiliza presiones y movimientos manuales en distintas zonas de los pies. Muchas personas la eligen como una forma de relajarse y dedicar tiempo al autocuidado.","Es importante distinguir sus objetivos: aunque puede resultar agradable y favorecer una sensación subjetiva de relajación, no existe evidencia científica sólida de que las zonas reflejas del pie permitan diagnosticar o tratar enfermedades de órganos internos."],"when":{"h":"¿Cuándo puedes considerar este servicio?","items":["Si deseas disfrutar de un masaje relajante.","Si buscas un momento de descanso y autocuidado.","Si te resulta agradable recibir presiones suaves en los pies.","Si quieres complementar otras actividades de bienestar."]},"how":{"h":"¿Cómo se desarrolla la sesión?","items":[{"b":"Conversación inicial","t":"se pregunta por tus preferencias, sensibilidad y posibles molestias."},{"b":"Revisión de la zona","t":"se comprueba que no existan heridas, infecciones o condiciones que hagan desaconsejable el masaje."},{"b":"Preparación","t":"se coloca el pie en una posición cómoda y se acondiciona la zona."},{"b":"Aplicación de técnicas manuales","t":"se realizan presiones y movimientos adaptados a tu tolerancia y comodidad."},{"b":"Cierre de la sesión","t":"se comprueba cómo te has sentido y se ofrecen recomendaciones generales de bienestar."}]},"ben":{"h":"¿Qué beneficios puedes obtener?","items":["Una experiencia relajante, una sensación de bienestar y un momento de descanso. La reflexología no sustituye una evaluación médica ni debe presentarse como tratamiento para enfermedades específicas.","Si tienes dolor inexplicable, una lesión, inflamación importante o una condición médica que afecte a los pies, consulta antes de recibir el masaje."]},"cta":"Encuentra un momento para ti. Reserva tu sesión de reflexología podal y disfruta de una atención centrada en tu bienestar.","img":"s/reflexologia.webp","kind":"bienestar","cat":"Bienestar"},{"id":"domicilio","word":"EN CASA","time":"60 min","title":"Atención podológica a domicilio","hook":"El cuidado profesional de tus pies, sin necesidad de salir de casa.","intro":["Desplazarse a una consulta puede ser complicado para adultos mayores, personas con movilidad reducida, pacientes en recuperación o quienes tienen dificultades para trasladarse. La atención podológica a domicilio acerca los cuidados al lugar donde el paciente se siente más cómodo.","El servicio permite valorar y atender necesidades podológicas seleccionadas, de acuerdo con la situación de cada persona y con los procedimientos que pueden realizarse de forma segura en el domicilio."],"when":{"h":"¿Quién puede beneficiarse?","items":["Adultos mayores con dificultades para desplazarse.","Personas con movilidad reducida.","Pacientes en recuperación que necesitan apoyo para su cuidado personal.","Personas que no pueden acudir fácilmente a una consulta.","Familias que buscan facilitar el cuidado periódico de un ser querido."]},"how":{"h":"¿Cómo se realiza la visita?","items":[{"b":"Coordinación de la cita","t":"se recogen los datos necesarios para conocer la necesidad del paciente y determinar si el domicilio es un entorno adecuado para la atención."},{"b":"Preparación del material","t":"el profesional organiza y transporta el instrumental y los productos necesarios."},{"b":"Evaluación inicial","t":"se revisan las uñas, la piel y las molestias, teniendo en cuenta los antecedentes relevantes."},{"b":"Tratamiento indicado","t":"se realizan los cuidados acordados, como corte técnico de uñas, atención de durezas u otros procedimientos apropiados."},{"b":"Recomendaciones y seguimiento","t":"se explican los cuidados en casa y se indica cuándo es necesaria una revisión o una derivación a otro profesional sanitario."}]},"ben":{"h":"¿Qué beneficios puedes obtener?","items":["Mayor comodidad, ahorro del desplazamiento y atención adaptada a las necesidades del paciente. No todos los procedimientos pueden realizarse a domicilio; las lesiones complejas, las infecciones importantes y otras situaciones que requieren instalaciones o atención médica específica deben derivarse al servicio correspondiente."]},"cta":"El cuidado de tus pies puede llegar hasta ti. Consulta la disponibilidad de atención a domicilio y coordina una visita adaptada a tus necesidades.","img":"s/domicilio.webp","kind":"salud","cat":"Cuidado especial"}],"inj":[{"id":"im","word":"MÚSCULO","time":"15 min","title":"Inyectables intramusculares","hook":"Se utiliza para aplicar medicamentos como antiinflamatorios, antibióticos, vitaminas u otros tratamientos específicos que requieren una absorción rápida y efectiva.","sub":null,"what":["Se utiliza para aplicar medicamentos como antiinflamatorios, antibióticos, vitaminas u otros tratamientos específicos que requieren una absorción rápida y efectiva."],"how":["Se identifica el músculo adecuado, generalmente en el brazo o el glúteo.","Se desinfecta la zona.","Se aplica el medicamento con una aguja estéril, siguiendo la indicación médica."],"ben":["Acción rápida.","Puede favorecer una absorción adecuada del medicamento.","Permite administrar tratamientos prescritos por vía intramuscular."],"warn":["Puede causar dolor o inflamación en la zona. Se recomienda mantener el área limpia y evitar masajes fuertes, salvo que el profesional indique otra cosa."],"cta":"Agenda tu cita y recibe la atención que necesitas.","img":"s/im.webp"},{"id":"sc","word":"PIEL","time":"15 min","title":"Inyectables subcutáneos","hook":"Se utiliza para administrar medicamentos como insulina, algunos anticoagulantes y determinados tratamientos hormonales.","sub":null,"what":["Se utiliza para administrar medicamentos como insulina, algunos anticoagulantes y determinados tratamientos hormonales."],"how":["Se selecciona y limpia la zona de aplicación, según el medicamento.","Se forma un pliegue de piel cuando la técnica lo requiere.","Se aplica el medicamento con una aguja adecuada y siguiendo la pauta prescrita."],"ben":["Permite administrar determinados medicamentos bajo la piel.","Es una vía útil para algunos tratamientos continuos.","Puede facilitar la administración de medicamentos cuando está indicada."],"warn":["Puede generar enrojecimiento o pequeñas irritaciones. Es importante alternar las zonas de aplicación cuando así lo indique el profesional sanitario."],"cta":"Tu salud también se cuida con pequeños detalles.","img":"s/sc.webp"},{"id":"iv","word":"VENA","time":"30 a 60 min","title":"Inyectables intravenosos o endovenosos","hook":"Se utiliza para administrar sueros, medicamentos, líquidos y tratamientos que requieren un efecto rápido o una administración precisa en el organismo.","sub":null,"what":["Se utiliza para administrar sueros, medicamentos, líquidos y tratamientos que requieren un efecto rápido o una administración precisa en el organismo."],"how":["Se evalúa la indicación médica y el estado del paciente.","Se coloca un catéter en una vena, generalmente en el brazo, mediante una técnica aséptica.","Se administra el medicamento o suero según la indicación médica.","Se vigila al paciente durante el procedimiento."],"ben":["Permite administrar medicamentos directamente en la circulación.","Puede proporcionar un efecto rápido cuando el tratamiento lo requiere.","Facilita un control preciso de la administración."],"warn":["Puede causar molestias, hematomas o, en raras ocasiones, infecciones y otras complicaciones. Debe realizarse por personal sanitario cualificado, con técnica aséptica y vigilancia profesional."],"cta":"Tu seguridad es nuestra prioridad.","img":"s/iv.webp"},{"id":"vitc","word":"VITAMINA C","time":"45 a 60 min","title":"Cóctel de vitamina C","hook":"Energía, bienestar y atención personalizada.","sub":"Energía, bienestar y atención personalizada.","what":["La vitamina C intravenosa permite administrar esta vitamina directamente en la circulación. Su utilidad depende de la situación clínica y de la indicación individual. No se ha demostrado que sea necesaria para todas las personas ni que proporcione beneficios generales de bienestar en todos los casos."],"how":["Se evalúa el estado de salud del paciente.","Se revisan los antecedentes, los medicamentos y los posibles riesgos.","Si existe una indicación clínica, se verifica la dosis y la preparación.","La administración se realiza por vía intravenosa bajo supervisión sanitaria."],"ben":["Puede ser útil cuando existe una indicación clínica específica.","Permite administrar vitamina C por vía intravenosa cuando está justificado.","La evaluación previa ayuda a valorar riesgos y alternativas."],"warn":["No es adecuada para todas las personas. Puede presentar riesgos, especialmente en personas con problemas renales o determinadas alteraciones sanguíneas. Debe administrarse únicamente tras una evaluación profesional. No sustituye una alimentación equilibrada ni los tratamientos médicos indicados."],"cta":"Consulta si este tratamiento es adecuado para ti.","img":"s/vitc.webp"},{"id":"casa","word":"EN CASA","time":"30 min","title":"Aplicación de inyectables a domicilio","hook":"La comodidad de recibir atención en casa.","sub":"La comodidad de recibir atención en casa.","what":["Permite recibir tratamientos inyectables prescritos y otros cuidados sanitarios en la comodidad del hogar. Puede ser útil para personas con movilidad reducida, adultos mayores o pacientes que tienen dificultades para trasladarse a un centro de salud."],"how":["Se coordina la visita y se verifica la indicación médica.","El profesional acude con el material necesario.","Se comprueban el medicamento, la dosis, las alergias y el estado del paciente.","Se aplica el tratamiento con las medidas de higiene y seguridad correspondientes.","Se brindan indicaciones posteriores y se registra la atención."],"ben":["Evita desplazamientos cuando la atención domiciliaria es apropiada.","Puede reducir las dificultades de acceso al tratamiento.","Ofrece atención personalizada en el hogar."],"warn":["Es importante contar con un espacio limpio y adecuado. No todos los procedimientos pueden realizarse a domicilio. Si el paciente presenta síntomas graves o una emergencia, debe recibir atención urgente."],"cta":"Solicita tu atención a domicilio y cuida tu salud sin salir de casa.","img":"s/casa.webp"}]};
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById(id);
+  const short = (t) => t.replace(/\s*\(.*\)\s*$/, '');
+  const byId = {}; DATA.pod.forEach(s => { s.world = 'pod'; byId[s.id] = s; }); DATA.inj.forEach(s => { s.world = 'inj'; byId[s.id] = s; });
+  const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content; };
+  const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // titular que sube palabra por palabra
+  const words = (txt) => txt.split(' ').map((w, i) => `<span class="w"><span style="--i:${i}">${w}</span></span>`).join(' ');
+  const arrow = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>';
+  const back = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>';
+  const sub = (s) => s.time + (s.world === 'pod' ? ' · desde S/ [PRECIO]' : ' · con receta');
+  const app = $('app');
+  let booking = null;
+
+  /* ---- Ficha completa ---- */
+  const sheet = $('sheet'), panel = $('sheetPanel'); let cur = null, lastFocus = null;
+  function openSheet(id){
+    const s = byId[id]; cur = s; lastFocus = document.activeElement;
+    const dk = s.world === 'inj'; panel.classList.toggle('dk', dk);
+    $('shBook').className = 'btn ' + (dk ? 'b-mint' : 'b-ink');
+    $('shImg').src = s.img; $('shImg').alt = 'Imagen referencial: ' + short(s.title).toLowerCase();
+    let b = `<h2 id="shTitle">${esc(s.title)}</h2>`;
+    if (!dk) {
+      b += `<p class="hook">${esc(s.hook)}</p>` + s.intro.map(p => `<p>${esc(p)}</p>`).join('');
+      b += `<h3>${esc(s.when.h)}</h3><ul>${s.when.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+      b += `<h3>${esc(s.how.h)}</h3><ol>${s.how.items.map(x => `<li><div>${x.b ? `<b>${esc(x.b)}</b>` : ''}<span>${esc(x.t.charAt(0).toUpperCase() + x.t.slice(1))}</span></div></li>`).join('')}</ol>`;
+      b += `<h3>${esc(s.ben.h)}</h3><p>${esc(s.ben.items[0])}</p>` + s.ben.items.slice(1).map(p => `<p class="warn">${esc(p)}</p>`).join('');
+    } else {
+      if (s.sub) b += `<p class="hook">${esc(s.sub)}</p>`;
+      b += `<h3>¿Para qué sirve?</h3>` + s.what.map(p => `<p>${esc(p)}</p>`).join('');
+      b += `<h3>¿Cómo se realiza?</h3><ol>${s.how.map(x => `<li><div><span>${esc(x)}</span></div></li>`).join('')}</ol>`;
+      b += `<h3>Beneficios</h3><ul>${s.ben.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="warn">Precauciones: ${esc(s.warn.join(' '))}</p>`;
+    }
+    $('shBody').innerHTML = b; $('shCta').textContent = s.cta;
+    sheet.hidden = false; document.documentElement.style.overflow = 'hidden'; panel.scrollTop = 0; $('sheetX').focus();
+  }
+  function closeSheet(){ sheet.hidden = true; document.documentElement.style.overflow = ''; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+  $('sheetX').onclick = closeSheet; $('sheetBack').onclick = closeSheet;
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
+  $('shBook').onclick = () => { const s = cur; closeSheet(); booking && booking(s); };
+  const bindCards = (root) => root.querySelectorAll('[data-svc]').forEach(b => b.addEventListener('click', () => openSheet(b.dataset.svc)));
+
+  /* ---- Reserva compacta, la misma en las tres opciones ---- */
+  function bookForm(pre){
+    const all = [...DATA.pod, ...DATA.inj];
+    const days = ['Hoy', 'Mañana', 'Lunes', 'Martes'], hours = ['09:00', '11:30', '16:30', '18:00'];
+    const f = h(`<form class="mini-book" novalidate>
+      <div><label for="bkSvc">Servicio</label><select id="bkSvc">${all.map(s => `<option value="${s.id}"${pre && pre.id === s.id ? ' selected' : ''}>${esc(short(s.title))}${s.world === 'inj' ? ' (inyectable)' : ''}</option>`).join('')}</select></div>
+      <div><label id="bkDl">Día</label><div class="chips" role="group" aria-labelledby="bkDl">${days.map((d, i) => `<button type="button" class="chip" data-g="d" aria-pressed="${i === 0}">${d}</button>`).join('')}</div></div>
+      <div><label id="bkHl">Hora</label><div class="chips" role="group" aria-labelledby="bkHl">${hours.map((d, i) => `<button type="button" class="chip" data-g="h" aria-pressed="${i === 2}">${d}</button>`).join('')}</div></div>
+      <div><label for="bkWa">Tu WhatsApp</label><input id="bkWa" type="tel" inputmode="tel" placeholder="9XX XXX XXX"></div>
+      <button type="submit" class="btn b-ink" style="justify-self:start">Confirmar cita</button>
+      <p class="okmsg" hidden>Listo. En la web real aquí te llegaría la confirmación por WhatsApp.</p>
+      <p class="small">Maqueta: la reserva no se envía a ningún lado.</p>
+    </form>`).firstElementChild;
+    f.querySelectorAll('.chip').forEach(c => c.onclick = () => f.querySelectorAll(`.chip[data-g="${c.dataset.g}"]`).forEach(x => x.setAttribute('aria-pressed', x === c)));
+    f.onsubmit = (e) => { e.preventDefault(); f.querySelector('.okmsg').hidden = false; };
+    return f;
+  }
+
+  /* =================== Opción A =================== */
+  const CATS = ['Todos', 'Uñas', 'Piel', 'Pisada', 'Cuidado especial', 'Bienestar'];
+  const A_VIEWS = [['inicio', 'Inicio', '<path d="M4 11l8-7 8 7v9H4z"/>'], ['podologia', 'Podología', '<path d="M8 4c3 0 4 3 4 6s-1 10-5 10-3-6-3-9 1-7 4-7z"/><circle cx="16" cy="6" r="1.6"/><circle cx="18.5" cy="9.5" r="1.3"/>'], ['inyectables', 'Inyectables', '<path d="M18 3l3 3M16 5l3 3M6 15l9-9 3 3-9 9H6z"/><path d="M3 21l3-3"/>'], ['especialista', 'Especialista', '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'], ['reservar', 'Reservar', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>']];
+  function optA(view, pre){
+    const icon = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+    const nav = A_VIEWS.map(([k, t]) => `<button type="button" data-v="${k}"${k === view ? ' aria-current="page"' : ''}>${t}</button>`).join('');
+    const tabs = A_VIEWS.map(([k, t, p]) => `<button type="button" data-v="${k}"${k === view ? ' aria-current="page"' : ''}>${icon(p)}${t}</button>`).join('');
+    let body = '';
+    if (view === 'inicio') body = `<div class="wrap view"><div class="A-hero">
+        <div class="copy"><h1 class="words">${words('Pies sanos, en manos que dan')} <em>${words('confianza.')}</em></h1>
+        <p class="rise">Podología clínica e inyectables con receta. Elige qué necesitas y te mostramos solo eso.</p>
+        <div class="rise" style="--d:.4s;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn b-ink" data-v="reservar">Reservar cita</button><button type="button" class="btn b-line" data-v="podologia">Ver servicios</button></div></div>
+        <div class="A-photo reveal"><img src="s/fresado.webp" alt="Imagen referencial: corte de uñas con guantes" width="567" height="405"><span class="ref">Imagen referencial</span></div></div>
+      <div class="A-doors rise" style="--d:.5s">
+        <button type="button" class="A-door p" data-v="podologia">${arrow}<b>Podología</b><span>14 servicios: uñas, piel, pisada y cuidado especial.</span></button>
+        <button type="button" class="A-door i" data-v="inyectables">${arrow}<b>Inyectables</b><span>5 servicios con receta, también a domicilio.</span></button>
+      </div></div>`;
+    if (view === 'podologia') body = `<section class="A-sec view"><div class="wrap"><h1 class="words">${words('Podología')}</h1><p class="lead rise">Filtra por lo que te molesta y toca un servicio para ver cómo se hace.</p>
+        <div class="A-filter rise" style="--d:.35s" role="group" aria-label="Filtrar">${CATS.map((c, i) => `<button type="button" data-cat="${c}" aria-pressed="${i === 0}">${c}</button>`).join('')}</div>
+        <div class="A-list" id="aList"></div></div></section>`;
+    if (view === 'inyectables') body = `<section class="A-sec inj view"><div class="wrap"><h1 class="words">${words('Inyectables')}</h1><p class="lead rise">Tu salud en manos profesionales. Siempre con receta y con una evaluación previa.</p>
+        <div class="A-list rise" style="--d:.35s">${DATA.inj.map(s => `<button type="button" class="A-row" data-svc="${s.id}"><img src="${s.img}" alt="" width="567" height="378"><div><b>${esc(s.title)}</b><span>${sub(s)}</span></div>${arrow}</button>`).join('')}</div></div></section>`;
+    if (view === 'especialista') body = `<section class="A-sec view"><div class="wrap"><h1 class="words">${words('Te atiende [Nombre]')}</h1>
+        <div class="pro"><div class="pro-frame reveal">Aquí va la foto de la especialista</div><div class="rise" style="display:flex;flex-direction:column;gap:16px"><p style="font-weight:600;color:var(--turq)">[Título profesional] · [Colegiatura]</p><p class="lead" style="margin:0">[Dos o tres líneas sobre ella: experiencia, formación y cómo atiende.]</p><button type="button" class="btn b-ink" data-v="reservar" style="align-self:flex-start">Reservar con ella</button></div></div></div></section>`;
+    if (view === 'reservar') body = `<section class="A-sec view"><div class="wrap"><h1 class="words">${words('Reserva tu cita')}</h1><p class="lead rise">Cuatro datos y listo. Te confirmamos por WhatsApp.</p><div id="aBook" class="rise" style="margin-top:32px"></div></div></section>`;
+    app.innerHTML = `<header class="A-top"><div class="wrap"><button type="button" class="brand" data-v="inicio"><i>V</i><b>VALENTINO</b></button><nav class="A-nav" aria-label="Secciones">${nav}</nav></div></header>${body}<nav class="A-tabs" aria-label="Secciones">${tabs}</nav>`;
+    app.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
+    if (view === 'podologia') {
+      const list = $('aList');
+      const paint = (cat) => { list.innerHTML = DATA.pod.filter(s => cat === 'Todos' || s.cat === cat).map((s, i) => `<button type="button" class="A-row rise" style="--d:${i * 40}ms" data-svc="${s.id}"><img src="${s.img}" alt="" width="567" height="378"><div><b>${esc(short(s.title))}</b><span>${sub(s)}</span></div>${arrow}</button>`).join(''); bindCards(list); };
+      app.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { app.querySelectorAll('[data-cat]').forEach(x => x.setAttribute('aria-pressed', x === b)); paint(b.dataset.cat); });
+      paint('Todos');
+    }
+    if (view === 'reservar') $('aBook').append(bookForm(pre));
+    bindCards(app);
+    function go(v, p){ optA(v, p); scrollTo({ top: 0, behavior: 'auto' }); }
+    booking = (s) => go('reservar', s);
+  }
+
+  /* =================== Opción B =================== */
+  const B_VIEWS = [['inicio', 'Inicio', 'Portada'], ['podologia', 'Podología', '14 servicios'], ['inyectables', 'Inyectables', '5 servicios'], ['especialista', 'Especialista', 'Quién te atiende'], ['reservar', 'Reservar', 'Tu cita en un minuto']];
+  const B_PREV = { inicio: 's/encarnada.webp', podologia: 's/callos.webp', inyectables: 's/casa.webp', especialista: 's/geriatrica.webp', reservar: 's/domicilio.webp' };
+  function optB(view, pre){
+    const links = B_VIEWS.map(([k, t, n], i) => `<button type="button" data-v="${k}" style="--i:${i}"${k === view ? ' aria-current="page"' : ''}>${t} <small>${n}</small></button>`).join('');
+    const rail = (items, dark) => `<div class="B-rail" id="bRail">${items.map(s => `<button type="button" class="B-card" data-svc="${s.id}"><span class="ph"><img src="${s.img}" alt="" width="567" height="378" loading="lazy"><em>${esc(s.cat || 'Inyectable')}</em></span><b>${esc(short(s.title))}</b><span>${sub(s)}</span></button>`).join('')}</div>`;
+    const railNav = `<div class="B-railnav"><button type="button" data-r="-1" aria-label="Anteriores">${back}</button><button type="button" data-r="1" aria-label="Siguientes">${arrow}</button></div>`;
+    let body = '';
+    if (view === 'inicio') body = `<section class="B-chapter view"><div class="wrap"><h1 class="words">${words('Cuidado clínico')} <em>${words('para tus pies.')}</em></h1>
+        <div class="B-kicker-row rise"><button type="button" class="btn b-ink" data-v="reservar">Reservar cita</button><button type="button" class="btn b-line" data-open>Abrir el menú</button></div>
+        <div class="B-hero-img reveal"><img src="s/encarnada.webp" alt="Imagen referencial: tratamiento de uña encarnada" width="567" height="378"><span class="ref">Imagen referencial</span></div></div></section>`;
+    if (view === 'podologia') body = `<section class="B-chapter view"><div class="wrap"><h1 class="words">${words('Podología,')} <em>${words('uno por uno.')}</em></h1><div class="B-kicker-row rise"><p class="small" style="flex:1;min-width:0">Desliza las tarjetas o usa las flechas. Toca una para ver el tratamiento completo.</p>${railNav}</div>${rail(DATA.pod)}</div></section>`;
+    if (view === 'inyectables') body = `<section class="B-chapter B-dark view"><div class="wrap" style="padding-top:24px"><h1 class="words">${words('Inyectables,')} <em>${words('con receta.')}</em></h1><div class="B-kicker-row rise"><p class="small" style="flex:1;min-width:0;color:#D6F1EC">Aplicados por personal de salud, en el consultorio o en tu casa.</p>${railNav}</div>${rail(DATA.inj, true)}</div></section>`;
+    if (view === 'especialista') body = `<section class="B-chapter view"><div class="wrap"><h1 class="words">${words('Te atiende')} <em>${words('[Nombre].')}</em></h1><div class="pro"><div class="pro-frame reveal">Aquí va la foto de la especialista</div><div class="rise" style="display:flex;flex-direction:column;gap:16px"><p style="font-weight:600;color:var(--turq)">[Título profesional] · [Colegiatura]</p><p class="small" style="font-size:18px">[Dos o tres líneas sobre ella.]</p><button type="button" class="btn b-ink" data-v="reservar" style="align-self:flex-start">Reservar con ella</button></div></div></div></section>`;
+    if (view === 'reservar') body = `<section class="B-chapter view"><div class="wrap"><h1 class="words">${words('Tu cita,')} <em>${words('en un minuto.')}</em></h1><div id="bBook" class="rise" style="margin-top:36px"></div></div></section>`;
+    const dark = view === 'inyectables';
+    app.innerHTML = `<div id="bRoot"><header class="B-top" style="background:${dark ? 'var(--inj)' : 'var(--paper)'}"><div class="wrap"><button type="button" class="brand" data-v="inicio" style="color:${dark ? '#fff' : 'inherit'}"><i>V</i><b>VALENTINO</b></button><button type="button" class="B-menu-btn" id="bMenu" aria-expanded="false" aria-controls="bOverlay">Menú <i><span></span></i></button></div></header>
+      <div class="B-overlay" id="bOverlay"><div class="wrap"><nav class="B-links" aria-label="Secciones">${links}</nav><div class="B-prevbox"><div class="B-prev"><img id="bPrev" src="${B_PREV[view]}" alt="" width="567" height="378"></div><p class="B-info">[DIRECCIÓN] · Lunes a sábado · WhatsApp [NÚMERO]</p></div></div></div>
+      <div style="background:${dark ? 'var(--inj)' : 'transparent'}">${body}</div></div>`;
+    const root = $('bRoot'), mb = $('bMenu');
+    const toggle = (o) => { root.classList.toggle('B-open', o); mb.setAttribute('aria-expanded', o); mb.firstChild.textContent = o ? 'Cerrar ' : 'Menú '; document.documentElement.style.overflow = o ? 'hidden' : ''; };
+    mb.onclick = () => toggle(!root.classList.contains('B-open'));
+    app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => toggle(true));
+    app.querySelectorAll('.B-links button').forEach(b => b.addEventListener('pointerenter', () => { const im = $('bPrev'); im.style.opacity = 0; setTimeout(() => { im.src = B_PREV[b.dataset.v]; im.style.opacity = 1; }, 200); }));
+    app.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { toggle(false); go(b.dataset.v); }));
+    app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const r = $('bRail'); r.scrollBy({ left: +b.dataset.r * r.clientWidth * .8, behavior: reduce ? 'auto' : 'smooth' }); });
+    if (view === 'reservar') $('bBook').append(bookForm(pre));
+    bindCards(app);
+    function go(v, p){ optB(v, p); scrollTo({ top: 0, behavior: 'auto' }); }
+    booking = (s) => go('reservar', s);
+  }
+
+  /* =================== Opción C =================== */
+  function optC(view, sub2, pre){
+    const top = `<header class="C-top"><div class="wrap"><button type="button" class="brand" data-home><i>V</i><b>VALENTINO</b></button><nav aria-label="Atajos"><button type="button" data-pro>Especialista</button><button type="button" data-book>Reservar</button></nav></div></header>`;
+    if (view === 'inicio') {
+      app.innerHTML = `<div class="view">${top}<div class="C-doors">
+        <button type="button" class="C-door p" data-w="pod"><img class="bg" src="s/pedicura.webp" alt="" width="567" height="378"><h2 class="words">${words('Podología')}</h2><small>14 servicios</small><p>Uñas, piel, pisada y cuidado especial para personas con diabetes y adultos mayores.</p><span class="go"><i>${arrow}</i>Entrar</span></button>
+        <button type="button" class="C-door i" data-w="inj"><img class="bg" src="s/vitc.webp" alt="" width="567" height="851"><h2 class="words">${words('Inyectables')}</h2><small>5 servicios · con receta</small><p>Intramusculares, subcutáneos, endovenosos, vitamina C y aplicación a domicilio.</p><span class="go"><i>${arrow}</i>Entrar</span></button>
+      </div></div>`;
+    } else {
+      const w = view, items = w === 'pod' ? DATA.pod : DATA.inj, cls = w === 'pod' ? 'p' : 'i';
+      const tabs = [['servicios', 'Servicios'], ['como', 'Cómo funciona'], ['pro', 'Especialista'], ['reservar', 'Reservar']];
+      const s2 = sub2 || 'servicios';
+      let inner = '';
+      if (s2 === 'servicios') inner = `<div class="C-head"><h1 class="words">${words(w === 'pod' ? 'Podología' : 'Inyectables')}</h1><p class="rise">${w === 'pod' ? 'Toca un servicio para ver cuándo lo necesitas y cómo se hace.' : 'Tu salud en manos profesionales. Siempre con receta y una evaluación previa.'}</p></div>
+        <div class="C-grid">${items.map((s, i) => `<button type="button" class="C-card rise" style="--d:${i * 45}ms" data-svc="${s.id}"><img src="${s.img}" alt="" width="567" height="378" loading="lazy"><b>${esc(short(s.title))}</b><span>${sub(s)}</span></button>`).join('')}</div>`;
+      if (s2 === 'como') inner = `<div class="C-head"><h1 class="words">${words('Cómo funciona')}</h1></div><div class="C-steps">${(w === 'pod' ? [['Evaluamos', 'Revisamos tu pie y te explicamos qué tienes antes de empezar.'], ['Tratamos', 'Con instrumental esterilizado y sin apuro.'], ['Te acompañamos', 'Te damos cuidados para casa y fecha de control.']] : [['Foto de la receta', 'La subes al reservar y la revisamos antes de tu visita.'], ['Eliges tu hora', 'En el consultorio o en tu casa. Te confirmamos por WhatsApp.'], ['Te aplicamos', 'Verificamos medicamento, dosis y alergias en cada paso.']]).map((x, i) => `<div class="C-step rise" style="--d:${i * 90}ms"><b>${i + 1}</b><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</div>`;
+      if (s2 === 'pro') inner = `<div class="C-head"><h1 class="words">${words('Te atiende [Nombre]')}</h1></div><div class="pro" style="padding-bottom:96px;margin-top:0"><div class="pro-frame reveal">Aquí va la foto de la especialista</div><div class="rise" style="display:flex;flex-direction:column;gap:14px"><p style="font-weight:600">[Título profesional] · [Colegiatura]</p><p style="opacity:.85">[Dos o tres líneas sobre ella.]</p></div></div>`;
+      if (s2 === 'reservar') inner = `<div class="C-head"><h1 class="words">${words('Reserva tu cita')}</h1></div><div id="cBook" class="rise"></div>`;
+      app.innerHTML = `<div class="C-world ${cls} view"><div class="C-bar"><div class="wrap"><button type="button" class="C-back" data-home aria-label="Volver a las dos puertas">${back}</button><b>${w === 'pod' ? 'Podología' : 'Inyectables'}</b><nav class="C-sub" aria-label="Secciones">${tabs.map(([k, t]) => `<button type="button" data-s="${k}"${k === s2 ? ' aria-current="page"' : ''}>${t}</button>`).join('')}</nav></div></div><div class="wrap">${inner}</div></div>`;
+      app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { optC(w, b.dataset.s); scrollTo(0, 0); });
+      if (s2 === 'reservar') $('cBook').append(bookForm(pre));
+    }
+    app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { optC(b.dataset.w); scrollTo(0, 0); });
+    app.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { optC('inicio'); scrollTo(0, 0); });
+    app.querySelectorAll('[data-pro]').forEach(b => b.onclick = () => { optC('pod', 'pro'); scrollTo(0, 0); });
+    app.querySelectorAll('[data-book]').forEach(b => b.onclick = () => { optC('pod', 'reservar'); scrollTo(0, 0); });
+    bindCards(app);
+    booking = (s) => { optC(s.world, 'reservar', s); scrollTo(0, 0); };
+  }
+
+  /* ---- Selector ---- */
+  const INFO = {
+    a: 'Menú fijo arriba (en celular, abajo como una app). Cada sección se ve sola: Inicio, Podología, Inyectables, Especialista y Reservar.',
+    b: 'Un solo botón "Menú" que abre una pantalla completa elegante. Cada sección es un capítulo con tarjetas grandes que se deslizan.',
+    c: 'La portada son dos puertas: Podología o Inyectables. Al entrar, cada mundo tiene su propio menú corto y sus propios colores.'
+  };
+  function pick(o){
+    document.documentElement.style.overflow = '';
+    document.querySelectorAll('[data-opt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.opt === o));
+    $('optInfo').textContent = INFO[o];
+    ({ a: () => optA('inicio'), b: () => optB('inicio'), c: () => optC('inicio') })[o]();
+    try { history.replaceState(null, '', '#' + o); } catch (e) {}
+  }
+  document.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { pick(b.dataset.opt); scrollTo(0, 0); });
+  pick(['a', 'b', 'c'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'a');
+})();
+</script>
+</body></html>
