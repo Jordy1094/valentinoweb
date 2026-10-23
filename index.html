@@ -214,6 +214,13 @@ p{margin:0}
 .I-stage{position:absolute;inset:0;background:var(--paper);clip-path:circle(0% at 50% 50%);opacity:0;visibility:hidden;transition:clip-path 1.6s var(--ease),opacity .4s,visibility 0s .4s}
 .I.s2 .I-stage{clip-path:circle(85% at 50% 50%);opacity:1;visibility:visible;transition:clip-path 1.6s var(--ease),opacity .4s,visibility 0s}
 .I-view{position:absolute;left:0;top:0;width:100%;height:100%;perspective:1200px;overflow:hidden}
+.I-wall{position:absolute;inset:-3%;width:106%;height:106%;display:block}
+.I-wall .beam{animation:glow 6s ease-in-out infinite}
+.I-card{position:absolute;z-index:2;right:max(24px,calc((100% - 1180px) / 2 + 18px));top:50%;width:min(44vw,600px);aspect-ratio:592/496;margin-top:calc(min(44vw,600px) * -496 / 592 / 2);border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 60px 90px -50px rgba(11,43,48,.55),0 0 0 1px rgba(11,43,48,.06);transform:perspective(1200px) translateY(30px) scale(.94);opacity:0;transition:opacity 1s 1s,transform 1.6s 1s var(--ease)}
+.I.s2 .I-card{opacity:1;transform:perspective(1200px)}
+.I-card video{width:100%;height:100%;object-fit:cover;display:block;background:#EEF6F2}
+.I-card .ref{top:14px;bottom:auto;left:14px}
+@keyframes glow{50%{opacity:.7}}
 .I-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.14);transition:transform 2.4s var(--ease)}
 .I.s2 .I-vid{transform:scale(1)}
 .I-scene{position:absolute;left:50%;top:50%;width:var(--sw,1600px);height:var(--sh,1000px);transform-style:preserve-3d;transform:translate(-50%,-50%) scale(1.18);transition:transform 2.2s var(--ease)}
@@ -235,7 +242,7 @@ p{margin:0}
 @keyframes bar{from{transform:scaleX(.7)}}
 .I-scene .ringc{animation:ringc 4s ease-in-out infinite alternate}
 @keyframes ringc{from{stroke-dashoffset:140}}
-.I-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(246,250,248,.94) 0,rgba(246,250,248,.7) 30%,rgba(246,250,248,0) 52%),linear-gradient(0deg,rgba(246,250,248,.85) 0,rgba(246,250,248,0) 30%);opacity:0;transition:opacity 1.2s .5s}
+.I-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(246,250,248,.9) 0,rgba(246,250,248,.55) 34%,rgba(246,250,248,0) 50%);opacity:0;transition:opacity 1.2s .5s}
 .I.s2 .I-shade{opacity:1}
 .I-logo{position:absolute;left:50%;top:50%;z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;transform:translate(-50%,-50%);transform-origin:0 0;transition:left 1.2s var(--ease),top 1.2s var(--ease),transform 1.2s var(--ease);pointer-events:none}
 .I-logo svg{width:120px;height:120px;overflow:visible}
@@ -267,7 +274,7 @@ p{margin:0}
 .I-go{min-height:58px;padding:0 28px;font-size:17px}
 .I-go svg{transition:transform .4s var(--ease)}
 .I-go:hover svg{transform:translateX(5px)}
-.I-hint{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--text-2)}
+.I-hint{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--text-2);max-width:24ch}
 .I-hint i{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--text-2);display:grid;place-items:center;font-style:normal;animation:sway 2.4s ease-in-out infinite}
 @keyframes sway{50%{transform:translateX(6px)}}
 .I-ref{left:auto;right:16px;bottom:auto;top:max(22px,env(safe-area-inset-top,0px));z-index:3;opacity:0;transition:opacity 1s 1.8s}
@@ -278,8 +285,9 @@ p{margin:0}
   .I-go{width:100%;max-width:340px}
 }
 @media (max-width:700px){
-  .I-view{top:104px;height:46%}
-  .I-view::after{content:"";position:absolute;left:0;right:0;bottom:0;height:28%;background:linear-gradient(0deg,var(--paper),rgba(246,250,248,0));pointer-events:none}
+  .I-card{left:16px;right:16px;top:100px;width:auto;margin-top:0}
+  .I-kick{display:none}
+  .I-hint{max-width:none}
   .I-shade{background:none}
   .I-copy{top:auto;justify-content:flex-end;padding-top:0}
   .I-copy h1{font-size:clamp(36px,10.5vw,46px)}
@@ -289,10 +297,25 @@ p{margin:0}
 @media (prefers-reduced-motion:reduce){.I-hint i{animation:none}}
 </style>
 <div class="I" id="intro" role="region" aria-label="Bienvenida a VALENTINO">
-  <div class="I-stage"><div class="I-view" id="iView"><video id="iVid" class="I-vid" muted playsinline loop preload="auto" poster="s/consultorio-poster.webp" aria-label="Recorrido de 360 grados por un escritorio de podología con computadora y plantillas"></video></div></div>
+  <div class="I-stage"><div class="I-view" id="iView"><svg class="I-wall" id="iWall" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4FAF7"/><stop offset="1" stop-color="#DDEFE7"/></linearGradient>
+    <linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#EAF6F1"/><stop offset="1" stop-color="#D7EEE5"/></linearGradient>
+    <linearGradient id="gBeam" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE5DC"/><stop offset="1" stop-color="#B9D8CC"/></linearGradient>
+  </defs>
+  <rect x="-500" y="-300" width="2600" height="1110" fill="url(#gWall)"/>
+  <rect x="-500" y="805" width="2600" height="500" fill="url(#gFloor)"/>
+  <rect x="-500" y="790" width="2600" height="16" fill="#EEF6F2"/>
+  <path d="M1330 660V200a150 150 0 0 1 300 0v460z" fill="#E7F2ED"/>
+  <path d="M1350 650V205a130 130 0 0 1 260 0v445z" fill="url(#gGlass)"/>
+  <path d="M1480 75v575M1350 330h260" stroke="#E2EEE9" stroke-width="10"/>
+  <path d="M1330 662h300" stroke="#E2EEE9" stroke-width="14" stroke-linecap="round"/>
+  <path class="beam" d="M1350 210L1610 210L900 1000L-120 1000Z" fill="url(#gBeam)" opacity=".55"/>
+  
+</svg></div><div class="I-card" id="iCard"><video id="iVid" muted playsinline loop preload="auto" poster="s/consultorio-poster.webp" aria-label="Recorrido de 360 grados por un escritorio de podología con computadora y plantillas"></video><span class="ref">Imagen referencial</span></div></div>
   <div class="I-shade" aria-hidden="true"></div>
   <div class="I-logo" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="o" cx="50" cy="50" r="47"></circle><circle class="o2" cx="50" cy="50" r="41"></circle><text x="50" y="65" text-anchor="middle">V</text></svg><b>VALENTINO</b><small>Podología · Inyectables</small></div>
-  <span class="ref I-ref">Imagen referencial</span>
   <div class="I-copy wrap">
     <p class="I-kick">Consultorio VALENTINO</p>
     <h1 class="words" id="iH"></h1>
@@ -514,7 +537,8 @@ p{margin:0}
   // Movimiento: el video da una vuelta de 360° al escritorio. El mouse, la rueda o el dedo
   // lo hacen girar hacia un lado u otro; si nadie toca, sigue girando solo.
   const depth = (() => {
-    const v = $('iVid');
+    const v = $('iVid'), card = $('iCard'), wall = $('iWall');
+    const tilt = (x, y) => { if (!intro.classList.contains('s2')) return; card.style.transform = `perspective(1200px) rotateY(${(x * 6).toFixed(2)}deg) rotateX(${(-y * 4).toFixed(2)}deg)`; wall.style.transform = `translate(${(-x * 14).toFixed(1)}px,${(-y * 8).toFixed(1)}px)`; };
     let loaded = false, half = 0, p = 0, seeking = false, want = -1, drag = null, lastX = null, idleT = 0;
     const load = () => {
       if (loaded) return; loaded = true;
@@ -546,10 +570,11 @@ p{margin:0}
     intro.addEventListener('pointermove', e => {
       if (drag !== null) { nudge(-(e.clientX - drag) / intro.clientWidth * .9); drag = e.clientX; return; }
       if (e.pointerType !== 'mouse') return;
+      tilt(e.clientX / intro.clientWidth * 2 - 1, e.clientY / intro.clientHeight * 2 - 1);
       if (lastX !== null) nudge((e.clientX - lastX) / intro.clientWidth * .6);
       lastX = e.clientX;
     });
-    intro.addEventListener('pointerleave', () => { lastX = null; });
+    intro.addEventListener('pointerleave', () => { lastX = null; card.style.transform = ''; wall.style.transform = ''; });
     intro.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = e.clientX; intro.classList.add('drag'); });
     const up = () => { drag = null; intro.classList.remove('drag'); };
     intro.addEventListener('pointerup', up); intro.addEventListener('pointercancel', up);
