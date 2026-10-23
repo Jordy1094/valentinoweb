@@ -299,17 +299,38 @@ p{margin:0}
 @media (hover:none){.I-hint .hm{display:none}.I-hint .ht{display:inline}}
 @media (prefers-reduced-motion:reduce){.I-hint i{animation:none}}
 
-/* Portada cinematográfica a pantalla completa: el video cubre todo, con un velo verde profundo,
-   grano fino y un leve desenfoque para que su baja resolución se lea como estilo y no como píxeles */
+/* Portada "sale de la pantalla": el video (mejorado x4 con IA) vive en una pantalla 3D inclinada que sigue
+   al mouse o al dedo; una pisada dibujada en vector y dos fichas flotan por delante y rompen el borde. */
 .I-wall,.I-bg,.I-bgveil{display:none}
-.I-card{left:0;right:0;top:0;bottom:0;width:auto;margin:0;aspect-ratio:auto;border-radius:0;box-shadow:none;background:var(--ink);transform:none!important;opacity:0;transition:opacity 1.4s .4s}
-.I.s2 .I-card{opacity:1}
-.I-card video{filter:blur(1.4px) saturate(.92) contrast(1.06);transform:scale(1.03);background:var(--ink)}
-.I-card::before{content:"";position:absolute;inset:0;z-index:1;background:#0B7F7C;mix-blend-mode:color;opacity:.32;pointer-events:none}
-.I-card::after{content:"";position:absolute;inset:-50%;z-index:1;opacity:.11;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(4) infinite}
-@keyframes grain{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-2%)}}
-.I-card .ref{z-index:2;left:auto;right:16px;top:max(22px,env(safe-area-inset-top,0px))}
-.I-shade{z-index:2;background:linear-gradient(90deg,rgba(11,43,48,.9) 0,rgba(11,43,48,.62) 38%,rgba(11,43,48,.2) 72%,rgba(11,43,48,.4)),linear-gradient(0deg,rgba(11,43,48,.6) 0,rgba(11,43,48,0) 35%)}
+.I-stage{background:radial-gradient(70% 80% at 72% 48%,#14555A 0,#0D3A3F 45%,var(--ink) 100%)}
+.I-stage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(151,226,203,.13) 1px,transparent 1.4px);background-size:26px 26px;-webkit-mask-image:radial-gradient(60% 70% at 70% 50%,#000,transparent);mask-image:radial-gradient(60% 70% at 70% 50%,#000,transparent)}
+.I-view{display:none}
+.I-pop{position:absolute;z-index:2;right:max(28px,calc((100% - 1240px) / 2 + 10px));top:50%;width:min(54%,780px);aspect-ratio:592/496;transform:translateY(-50%);perspective:1400px;pointer-events:none}
+.I-rig{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-16deg) rotateX(5deg) scale(.86);opacity:0;transition:transform 1.8s var(--ease),opacity 1.2s .3s}
+.I.s2 .I-rig{opacity:1;transform:rotateY(-16deg) rotateX(5deg) scale(1)}
+.I.s2 .I-rig.live{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.I-card{position:absolute;inset:0;width:auto;height:auto;margin:0;aspect-ratio:auto;border-radius:26px;overflow:hidden;background:#0B2B30;opacity:1;transform:none!important;box-shadow:0 0 0 1.5px rgba(151,226,203,.55),0 0 0 9px rgba(11,43,48,.9),0 0 0 10.5px rgba(151,226,203,.25),0 70px 120px -30px rgba(0,0,0,.7),0 0 120px -10px rgba(76,201,180,.35)}
+.I-card video{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.05) contrast(1.04);background:#0B2B30;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.I-card::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.22) 0,rgba(255,255,255,0) 32%),linear-gradient(0deg,rgba(11,43,48,.35),rgba(11,43,48,0) 30%)}
+.I-card .ref{z-index:2;top:16px;left:16px;bottom:auto;right:auto}
+.I-out{position:absolute;transform-style:preserve-3d;pointer-events:none}
+.I-foot{left:14%;bottom:-13%;width:17%;transform:translateZ(170px) rotate(-8deg)}
+.I-foot svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 40px 34px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(255,170,60,.25));animation:fbob 6s ease-in-out infinite}
+.I-foot .heat{animation:heat 3.2s ease-in-out infinite alternate}
+.I-foot .scanl{animation:scanl 3.6s ease-in-out infinite alternate}
+@keyframes fbob{50%{transform:translateY(-14px) rotate(2deg)}}
+@keyframes heat{to{opacity:.72}}
+@keyframes scanl{from{transform:translateY(0)}to{transform:translateY(370px)}}
+.I-chip{display:flex;align-items:center;gap:12px;padding:12px 18px 12px 12px;border-radius:18px;background:rgba(246,250,248,.94);color:var(--ink);box-shadow:0 30px 50px -16px rgba(0,0,0,.6);white-space:nowrap;animation:fbob 7s ease-in-out infinite}
+.I-chip img{width:48px;height:48px;border-radius:12px;object-fit:cover}
+.I-chip b{display:block;font-size:15px;line-height:1.2}
+.I-chip small{display:block;font-size:12.5px;color:var(--text-2);margin-top:2px}
+.c1{right:-9%;top:9%;transform:translateZ(120px)}
+.c2{right:-6%;bottom:12%;transform:translateZ(220px)}
+.c2 .I-chip{animation-delay:-3s;background:var(--mint);}
+.c2 .I-chip small{color:rgba(11,43,48,.7)}
+.I-out>.ph{position:absolute;inset:0}
+.I-shade{z-index:1;background:linear-gradient(90deg,rgba(11,43,48,.85) 0,rgba(11,43,48,.4) 34%,rgba(11,43,48,0) 52%)}
 .I-copy h1{color:#fff}
 .I-copy h1 em{color:var(--mint)}
 .I-kick{color:var(--mint)}
@@ -319,11 +340,21 @@ p{margin:0}
 .I.s2 .I-logo circle{stroke:var(--mint)}
 .I.s2 .I-logo text{fill:#fff}
 .I.s2 .I-logo b{color:#fff}
+@media (max-width:1000px) and (min-width:701px){.I-pop{width:50%}.I-chip small{display:none}}
 @media (max-width:700px){
-  .I-card{left:0;right:0;top:0}
-  .I-shade{background:linear-gradient(0deg,rgba(11,43,48,.96) 0,rgba(11,43,48,.82) 45%,rgba(11,43,48,.25) 75%,rgba(11,43,48,.5))}
+  .I-pop{left:34px;right:34px;top:96px;width:auto;transform:none}
+  .I-rig,.I.s2 .I-rig{transform:rotateY(-10deg) rotateX(8deg)}
+  .I-foot{left:auto;right:-7%;bottom:-22%;width:27%}
+  .c1{right:-5%;top:-9%}
+  .c2{display:none}
+  .I-chip{padding:8px 12px 8px 8px;gap:8px;border-radius:14px}
+  .I-chip img{width:34px;height:34px;border-radius:9px}
+  .I-chip b{font-size:13px}.I-chip small{font-size:11px}
+  .I-shade{background:linear-gradient(0deg,rgba(11,43,48,.98) 0,rgba(11,43,48,.9) 36%,rgba(11,43,48,0) 56%)}
   .I-kick{display:block}
 }
+@media (max-width:700px) and (max-height:700px){.I-pop{right:90px;left:90px;top:84px}}
+@media (prefers-reduced-motion:reduce){.I-foot svg,.I-chip,.I-foot .heat,.I-foot .scanl{animation:none}}
 </style>
 <div class="I" id="intro" role="region" aria-label="Bienvenida a VALENTINO">
   <div class="I-stage"><div class="I-view" id="iView"><svg class="I-wall" id="iWall" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -342,7 +373,16 @@ p{margin:0}
   <path d="M1330 662h300" stroke="#E2EEE9" stroke-width="14" stroke-linecap="round"/>
   <path class="beam" d="M1350 210L1610 210L900 1000L-120 1000Z" fill="url(#gBeam)" opacity=".55"/>
   
-</svg><video class="I-bg" id="iBg" muted playsinline loop autoplay preload="auto" aria-hidden="true"></video><div class="I-bgveil" aria-hidden="true"></div></div><div class="I-card" id="iCard"><video id="iVid" muted playsinline loop preload="auto" poster="s/consultorio-poster.webp" aria-label="Recorrido de 360 grados por un escritorio de podología con computadora y plantillas"></video><span class="ref">Imagen referencial</span></div></div>
+</svg><video class="I-bg" id="iBg" muted playsinline loop autoplay preload="auto" aria-hidden="true"></video><div class="I-bgveil" aria-hidden="true"></div></div><div class="I-pop" id="iPop"><div class="I-rig" id="iRig"><div class="I-card" id="iCard"><video id="iVid" muted playsinline loop preload="auto" poster="s/consultorio-poster.webp" aria-label="Recorrido de 360 grados por un escritorio de podología con computadora y plantillas"></video><span class="ref">Imagen referencial</span></div><div class="I-out I-foot"><svg viewBox="0 0 200 430" aria-hidden="true"><defs>
+<clipPath id="fC"><path d="M98 418c-38 0-52-34-50-72 2-36-6-62-10-102-5-52-8-96 8-124 16-27 46-36 76-30 30 7 44 34 40 76-4 40-14 70-15 112-1 42 14 76 2 106-9 22-26 34-51 34z"/><circle cx="70" cy="62" r="20"/><circle cx="104" cy="44" r="14"/><circle cx="130" cy="44" r="12"/><circle cx="152" cy="54" r="10.5"/><circle cx="168" cy="72" r="9"/></clipPath>
+<filter id="fB" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+<linearGradient id="fS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#97E2CB" stop-opacity="0"/><stop offset=".5" stop-color="#E9FFF8" stop-opacity=".9"/><stop offset="1" stop-color="#97E2CB" stop-opacity="0"/></linearGradient></defs>
+<g clip-path="url(#fC)"><rect width="200" height="430" fill="#1B3F8F"/>
+<g filter="url(#fB)"><ellipse cx="120" cy="250" rx="34" ry="90" fill="#22B6C9"/><ellipse cx="104" cy="350" rx="52" ry="54" fill="#F2B233"/><ellipse cx="100" cy="128" rx="66" ry="40" fill="#F2B233"/><ellipse cx="128" cy="236" rx="18" ry="60" fill="#7FD957"/></g>
+<g class="heat" filter="url(#fB)"><ellipse cx="102" cy="356" rx="30" ry="32" fill="#E8432E"/><ellipse cx="82" cy="120" rx="34" ry="24" fill="#F0702E"/><circle cx="72" cy="60" r="14" fill="#F0702E"/></g>
+<g fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.4"><ellipse cx="102" cy="354" rx="24" ry="26"/><ellipse cx="102" cy="352" rx="42" ry="46"/><ellipse cx="88" cy="122" rx="28" ry="20"/><ellipse cx="96" cy="126" rx="56" ry="36"/><ellipse cx="124" cy="244" rx="20" ry="64"/></g><rect class="scanl" x="0" y="20" width="200" height="34" fill="url(#fS)"/></g>
+<path d="M98 418c-38 0-52-34-50-72 2-36-6-62-10-102-5-52-8-96 8-124 16-27 46-36 76-30 30 7 44 34 40 76-4 40-14 70-15 112-1 42 14 76 2 106-9 22-26 34-51 34z" fill="none" stroke="rgba(233,255,248,.7)" stroke-width="2"/></svg></div><div class="I-out c1"><div class="I-chip"><img src="s/pisada.webp" alt=""><span><b>Estudio de la pisada</b><small>Podología · 60 min</small></span></div></div>
+<div class="I-out c2"><div class="I-chip"><span><b>Inyectables</b><small>Con receta médica</small></span></div></div></div></div></div>
   <div class="I-shade" aria-hidden="true"></div>
   <div class="I-logo" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="o" cx="50" cy="50" r="47"></circle><circle class="o2" cx="50" cy="50" r="41"></circle><text x="50" y="65" text-anchor="middle">V</text></svg><b>VALENTINO</b><small>Podología · Inyectables</small></div>
   <div class="I-copy wrap">
@@ -567,7 +607,8 @@ p{margin:0}
   // lo hacen girar hacia un lado u otro; si nadie toca, sigue girando solo.
   const depth = (() => {
     const v = $('iVid'), card = $('iCard'), wall = $('iWall');
-    const tilt = (x, y) => { if (!intro.classList.contains('s2')) return; card.querySelector('video').style.transform = `scale(1.06) translate(${(-x * 10).toFixed(1)}px,${(-y * 6).toFixed(1)}px)`; wall.style.transform = `translate(${(-x * 14).toFixed(1)}px,${(-y * 8).toFixed(1)}px)`; };
+    const rig = $('iRig'), mob = () => intro.clientWidth <= 700;
+    const tilt = (x, y) => { if (!intro.classList.contains('s2')) return; rig.classList.add('live'); const by = mob() ? -10 : -16, bx = mob() ? 8 : 5; rig.style.transform = `rotateY(${(by + x * 12).toFixed(2)}deg) rotateX(${(bx - y * 8).toFixed(2)}deg)`; card.querySelector('video').style.transform = `scale(1.05) translate(${(-x * 8).toFixed(1)}px,${(-y * 5).toFixed(1)}px)`; };
     let loaded = false, half = 0, p = 0, seeking = false, want = -1, drag = null, lastX = null, idleT = 0;
     const load = () => {
       if (loaded) return; loaded = true;
@@ -597,15 +638,15 @@ p{margin:0}
       if (!reduce) idleT = setTimeout(() => { want = -1; v.play().catch(() => {}); }, 2600);
     };
     intro.addEventListener('pointermove', e => {
-      if (drag !== null) { nudge(-(e.clientX - drag) / intro.clientWidth * .9); drag = e.clientX; return; }
+      if (drag !== null) { nudge(-(e.clientX - drag) / intro.clientWidth * .9); drag = e.clientX; tilt(e.clientX / intro.clientWidth * 2 - 1, e.clientY / intro.clientHeight * 2 - 1); return; }
       if (e.pointerType !== 'mouse') return;
       tilt(e.clientX / intro.clientWidth * 2 - 1, e.clientY / intro.clientHeight * 2 - 1);
       if (lastX !== null) nudge((e.clientX - lastX) / intro.clientWidth * .6);
       lastX = e.clientX;
     });
-    intro.addEventListener('pointerleave', () => { lastX = null; card.querySelector('video').style.transform = ''; });
+    intro.addEventListener('pointerleave', () => { lastX = null; card.querySelector('video').style.transform = ''; rig.style.transform = ''; });
     intro.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = e.clientX; intro.classList.add('drag'); });
-    const up = () => { drag = null; intro.classList.remove('drag'); };
+    const up = e => { drag = null; intro.classList.remove('drag'); if (e.pointerType !== 'mouse') rig.style.transform = ''; };
     intro.addEventListener('pointerup', up); intro.addEventListener('pointercancel', up);
     intro.addEventListener('wheel', e => { e.preventDefault(); nudge((e.deltaY + e.deltaX) * .0009); }, { passive: false });
     addEventListener('keydown', e => { if (intro.hidden) return; if (e.key === 'ArrowRight') nudge(.08); if (e.key === 'ArrowLeft') nudge(-.08); });
