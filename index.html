@@ -216,6 +216,9 @@ p{margin:0}
 .I-view{position:absolute;left:0;top:0;width:100%;height:100%;perspective:1200px;overflow:hidden}
 .I-wall{position:absolute;inset:-3%;width:106%;height:106%;display:block}
 .I-wall .beam{animation:glow 6s ease-in-out infinite}
+.I-bg{position:absolute;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);object-fit:cover;filter:blur(34px) saturate(1.15);opacity:0;transition:opacity 1.6s}
+.I-bg.on{opacity:.75}
+.I-bgveil{position:absolute;inset:0;background:radial-gradient(120% 90% at 70% 50%,rgba(246,250,248,.15),rgba(246,250,248,.55))}
 .I-card{position:absolute;z-index:2;right:max(24px,calc((100% - 1180px) / 2 + 18px));top:50%;width:min(44vw,600px);aspect-ratio:592/496;margin-top:calc(min(44vw,600px) * -496 / 592 / 2);border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 60px 90px -50px rgba(11,43,48,.55),0 0 0 1px rgba(11,43,48,.06);transform:perspective(1200px) translateY(30px) scale(.94);opacity:0;transition:opacity 1s 1s,transform 1.6s 1s var(--ease)}
 .I.s2 .I-card{opacity:1;transform:perspective(1200px)}
 .I-card video{width:100%;height:100%;object-fit:cover;display:block;background:#EEF6F2}
@@ -313,7 +316,7 @@ p{margin:0}
   <path d="M1330 662h300" stroke="#E2EEE9" stroke-width="14" stroke-linecap="round"/>
   <path class="beam" d="M1350 210L1610 210L900 1000L-120 1000Z" fill="url(#gBeam)" opacity=".55"/>
   
-</svg></div><div class="I-card" id="iCard"><video id="iVid" muted playsinline loop preload="auto" poster="s/consultorio-poster.webp" aria-label="Recorrido de 360 grados por un escritorio de podología con computadora y plantillas"></video><span class="ref">Imagen referencial</span></div></div>
+</svg><video class="I-bg" id="iBg" muted playsinline loop autoplay preload="auto" aria-hidden="true"></video><div class="I-bgveil" aria-hidden="true"></div></div><div class="I-card" id="iCard"><video id="iVid" muted playsinline loop preload="auto" poster="s/consultorio-poster.webp" aria-label="Recorrido de 360 grados por un escritorio de podología con computadora y plantillas"></video><span class="ref">Imagen referencial</span></div></div>
   <div class="I-shade" aria-hidden="true"></div>
   <div class="I-logo" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="o" cx="50" cy="50" r="47"></circle><circle class="o2" cx="50" cy="50" r="41"></circle><text x="50" y="65" text-anchor="middle">V</text></svg><b>VALENTINO</b><small>Podología · Inyectables</small></div>
   <div class="I-copy wrap">
@@ -581,8 +584,13 @@ p{margin:0}
     intro.addEventListener('wheel', e => { e.preventDefault(); nudge((e.deltaY + e.deltaX) * .0009); }, { passive: false });
     addEventListener('keydown', e => { if (intro.hidden) return; if (e.key === 'ArrowRight') nudge(.08); if (e.key === 'ArrowLeft') nudge(-.08); });
     return {
-      run(){ load(); if (!reduce) v.play().catch(() => {}); },
-      stop(){ v.pause(); clearTimeout(idleT); }
+      run(){
+        load();
+        const bg = $('iBg');
+        if (!bg.src && innerWidth >= 700) { bg.src = 's/fondo.' + (bg.canPlayType('video/mp4; codecs="avc1.4D401F"') ? 'mp4' : 'webm'); bg.addEventListener('playing', () => bg.classList.add('on'), { once: true }); }
+        if (!reduce) { v.play().catch(() => {}); bg.play().catch(() => {}); }
+      },
+      stop(){ v.pause(); $('iBg').pause(); clearTimeout(idleT); }
     };
   })();
   $('iH').innerHTML = words('Tus pies, estudiados') + ' <em>' + words('al detalle.') + '</em>';
