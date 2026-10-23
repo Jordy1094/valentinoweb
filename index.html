@@ -204,7 +204,76 @@ p{margin:0}
   .W-ctl{gap:10px}
 }
 @media (prefers-reduced-motion:reduce){.W-ring svg{animation:none}}
+
+/* ======================= Pantalla de inicio =======================
+   Abre con el logo; luego la foto del consultorio se revela y se mueve en profundidad
+   (mouse, rueda, arrastre o sola) gracias a un mapa de profundidad dibujado a mano. */
+.I{position:fixed;inset:0;z-index:60;background:var(--ink);color:#fff;overflow:hidden;transition:opacity .8s var(--ease),transform 1s var(--ease);touch-action:none;cursor:grab}
+.I.drag{cursor:grabbing}
+.I.out{opacity:0;transform:scale(1.06);pointer-events:none}
+.I-stage{position:absolute;inset:-4%;clip-path:circle(0% at 50% 50%);transform:scale(1.25);opacity:0;visibility:hidden;transition:clip-path 1.6s var(--ease),transform 2.2s var(--ease),opacity .4s,visibility 0s .4s}
+.I.s2 .I-stage{clip-path:circle(80% at 50% 50%);transform:scale(1);opacity:1;visibility:visible;transition:clip-path 1.6s var(--ease),transform 2.2s var(--ease),opacity .4s,visibility 0s}
+.I-tilt{position:absolute;inset:0}
+.I-stage canvas,.I-stage img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.I-stage img{object-fit:cover}
+.I-stage canvas{opacity:0;transition:opacity .4s}
+.I.gl .I-stage canvas{opacity:1}
+.I.gl .I-stage img{visibility:hidden}
+.I-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(11,43,48,.62) 0,rgba(11,43,48,0) 26%),linear-gradient(90deg,rgba(11,43,48,.6) 0,rgba(11,43,48,0) 58%),linear-gradient(0deg,rgba(11,43,48,.92) 0,rgba(11,43,48,.55) 34%,rgba(11,43,48,0) 62%);opacity:0;transition:opacity 1.2s .5s}
+.I.s2 .I-shade{opacity:1}
+.I-logo{position:absolute;left:50%;top:50%;z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;transform:translate(-50%,-50%);transform-origin:0 0;transition:left 1.2s var(--ease),top 1.2s var(--ease),transform 1.2s var(--ease);pointer-events:none}
+.I-logo svg{width:120px;height:120px;overflow:visible}
+.I-logo circle{fill:none;stroke:var(--mint);stroke-width:1.4;stroke-dasharray:300;stroke-dashoffset:300;transition:stroke-dashoffset 1.4s var(--ease)}
+.I-logo .o2{stroke-width:.8;transition-delay:.25s}
+.I-logo text{font-family:var(--display);font-style:italic;font-size:46px;fill:#fff;opacity:0;transition:opacity .9s .6s}
+.I-logo b{font-family:var(--display);font-weight:500;font-size:26px;letter-spacing:.42em;margin-right:-.42em;opacity:0;transform:translateY(10px);transition:opacity .9s .8s,transform .9s .8s var(--ease),letter-spacing 1.6s .8s var(--ease)}
+.I-logo small{font-size:12.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--mint);opacity:0;transition:opacity .9s 1.05s}
+.I.s1 .I-logo circle{stroke-dashoffset:0}
+.I.s1 .I-logo text,.I.s1 .I-logo small{opacity:1}
+.I.s1 .I-logo b{opacity:1;transform:none;letter-spacing:.32em}
+.I.s2 .I-logo small{opacity:0;transition-delay:0s}
+.I.s2 .I-logo{left:max(20px,calc((100% - 1180px) / 2 + 18px));top:max(18px,env(safe-area-inset-top,0px));transform:translate(0,0) scale(.5)}
+.I-copy{position:absolute;left:0;right:0;bottom:0;z-index:3;padding-top:24px;padding-bottom:max(36px,calc(env(safe-area-inset-bottom,0px) + 22px));display:flex;flex-direction:column;align-items:flex-start;gap:14px;pointer-events:none}
+.I-copy>*{pointer-events:auto}
+.I-copy h1{font-size:clamp(40px,6.4vw,92px);max-width:13ch;color:#fff}
+.I-copy h1 em{color:var(--mint)}
+.I-copy .w>span{animation-play-state:paused}
+.I.s2 .I-copy .w>span{animation-play-state:running;animation-delay:calc(var(--i) * 70ms + 900ms)}
+.I-kick,.I-sub,.I-row{opacity:0;transform:translateY(14px);transition:opacity .9s,transform .9s var(--ease)}
+.I-kick{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--mint);transition-delay:.8s}
+.I-sub{font-size:clamp(17px,1.6vw,20px);color:var(--on-ink);max-width:40ch;transition-delay:1.5s}
+.I-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;transition-delay:1.7s;margin-top:6px}
+.I.s2 .I-kick,.I.s2 .I-sub,.I.s2 .I-row{opacity:1;transform:none}
+.I-go{min-height:58px;padding:0 28px;font-size:17px}
+.I-go svg{transition:transform .4s var(--ease)}
+.I-go:hover svg{transform:translateX(5px)}
+.I-hint{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--on-ink-2)}
+.I-hint i{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--on-ink-2);display:grid;place-items:center;font-style:normal;animation:sway 2.4s ease-in-out infinite}
+@keyframes sway{50%{transform:translateX(6px)}}
+.I-ref{left:auto;right:16px;bottom:auto;top:max(22px,env(safe-area-inset-top,0px));z-index:3;opacity:0;transition:opacity 1s 1.8s}
+.I.s2 .I-ref{opacity:1}
+@media (max-width:880px){
+  .I-logo svg{width:96px;height:96px}
+  .I-logo b{font-size:22px}
+  .I-go{width:100%;max-width:340px}
+}
+.I-hint .ht{display:none}
+@media (hover:none){.I-hint .hm{display:none}.I-hint .ht{display:inline}}
+@media (prefers-reduced-motion:reduce){.I-hint i{animation:none}}
 </style>
+<div class="I" id="intro" role="region" aria-label="Bienvenida a VALENTINO">
+  <div class="I-stage"><div class="I-tilt" id="iTilt"><img id="iImg" src="s/portada.webp" alt="Imagen referencial: escritorio con una computadora que muestra el estudio de la pisada y plantillas de colores" width="1815" height="1521"><canvas id="iGl" aria-hidden="true"></canvas></div></div>
+  <div class="I-shade" aria-hidden="true"></div>
+  <div class="I-logo" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="o" cx="50" cy="50" r="47"></circle><circle class="o2" cx="50" cy="50" r="41"></circle><text x="50" y="65" text-anchor="middle">V</text></svg><b>VALENTINO</b><small>Podología · Inyectables</small></div>
+  <span class="ref I-ref">Imagen referencial</span>
+  <div class="I-copy wrap">
+    <p class="I-kick">Consultorio VALENTINO</p>
+    <h1 class="words" id="iH"></h1>
+    <p class="I-sub">Podología clínica e inyectables con receta, con atención cercana y cuidadosa.</p>
+    <div class="I-row"><button type="button" class="btn b-mint I-go" id="iGo">Ver los servicios <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+    <p class="I-hint"><i aria-hidden="true">↔</i><span class="hm">Mueve el mouse o usa la rueda para recorrer el consultorio</span><span class="ht">Desliza el dedo para recorrer el consultorio</span></p></div>
+  </div>
+</div>
 <div id="app"></div>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
@@ -367,7 +436,7 @@ p{margin:0}
 
   /* =================== Opción C =================== */
   function optC(view, sub2, pre){
-    const top = `<header class="C-top"><div class="wrap"><button type="button" class="brand" data-home><i>V</i><b>VALENTINO</b></button><nav aria-label="Atajos"><button type="button" data-pro>Especialista</button><button type="button" data-book>Reservar</button></nav></div></header>`;
+    const top = `<header class="C-top"><div class="wrap"><button type="button" class="brand" data-intro aria-label="Volver a la bienvenida"><i>V</i><b>VALENTINO</b></button><nav aria-label="Atajos"><button type="button" data-pro>Especialista</button><button type="button" data-book>Reservar</button></nav></div></header>`;
     if (view === 'inicio') {
       app.innerHTML = `<div class="view">${top}<div class="C-doors">
         <button type="button" class="C-door p" data-w="pod"><img class="bg" src="s/pedicura.webp" alt="" width="567" height="378"><h2 class="words">${words('Podología')}</h2><small>14 servicios</small><p>Uñas, piel, pisada y cuidado especial para personas con diabetes y adultos mayores.</p><span class="go"><i>${arrow}</i>Entrar</span></button>
@@ -389,6 +458,7 @@ p{margin:0}
       if (s2 === 'reservar') $('cBook').append(bookForm(pre));
     }
     app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { optC(b.dataset.w); scrollTo(0, 0); });
+    app.querySelectorAll('[data-intro]').forEach(b => b.onclick = () => startIntro());
     app.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { optC('inicio'); scrollTo(0, 0); });
     app.querySelectorAll('[data-pro]').forEach(b => b.onclick = () => { optC('pod', 'pro'); scrollTo(0, 0); });
     app.querySelectorAll('[data-book]').forEach(b => b.onclick = () => { optC('pod', 'reservar'); scrollTo(0, 0); });
@@ -396,6 +466,97 @@ p{margin:0}
     booking = (s) => { optC(s.world, 'reservar', s); scrollTo(0, 0); };
   }
 
+  /* ---- Pantalla de inicio: logo, luego la foto en profundidad ---- */
+  const intro = $('intro');
+  const iTimers = [];
+  function startIntro(){
+    intro.hidden = false; intro.className = 'I'; document.documentElement.style.overflow = 'hidden';
+    iTimers.forEach(clearTimeout); iTimers.length = 0;
+    iTimers.push(setTimeout(() => intro.classList.add('s1'), 250));
+    iTimers.push(setTimeout(() => intro.classList.add('s2'), reduce ? 900 : 2300));
+    depth.run();
+    setTimeout(() => $('iGo').focus({ preventScroll: true }), reduce ? 1000 : 3000);
+  }
+  function leaveIntro(){
+    intro.classList.add('out'); document.documentElement.style.overflow = '';
+    setTimeout(() => { intro.hidden = true; depth.stop(); }, 900);
+    optC('inicio'); scrollTo(0, 0);
+  }
+  $('iGo').onclick = leaveIntro;
+
+  // Movimiento: el puntero, la rueda del mouse o el arrastre mueven la vista; si nadie toca, se mece sola.
+  const depth = (() => {
+    const stage = $('iTilt'), cv = $('iGl'), img = $('iImg');
+    let tx = 0, ty = 0, cx = 0, cy = 0, pan = 0, last = 0, raf = 0, drag = null, running = false, gl = null, draw = null;
+    const touch = () => { last = performance.now(); };
+    intro.addEventListener('pointermove', e => {
+      if (drag) { pan = Math.max(-1, Math.min(1, drag.p - (e.clientX - drag.x) / (intro.clientWidth * .5))); tx = pan; touch(); return; }
+      if (e.pointerType !== 'mouse') return;
+      tx = (e.clientX / intro.clientWidth) * 2 - 1; ty = (e.clientY / intro.clientHeight) * 2 - 1; pan = tx; touch();
+    });
+    intro.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = { x: e.clientX, p: pan }; intro.classList.add('drag'); touch(); });
+    const up = () => { drag = null; intro.classList.remove('drag'); };
+    intro.addEventListener('pointerup', up); intro.addEventListener('pointercancel', up);
+    intro.addEventListener('wheel', e => { e.preventDefault(); pan = Math.max(-1, Math.min(1, pan + (e.deltaY + e.deltaX) * .0016)); tx = pan; touch(); }, { passive: false });
+    addEventListener('keydown', e => { if (intro.hidden) return; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { pan = Math.max(-1, Math.min(1, pan + (e.key === 'ArrowRight' ? .2 : -.2))); tx = pan; touch(); } });
+
+    // WebGL: cada píxel se desplaza según su profundidad, así la escena "gira" en 3D
+    try {
+      gl = cv.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false });
+      if (gl) {
+        const vs = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0.,1.);}';
+        const fs = `precision mediump float;varying vec2 v;uniform sampler2D im,dp;uniform vec2 res,ir,off;uniform float pan,zm;
+          void main(){float ra=res.x/res.y,ia=ir.x/ir.y;vec2 s=ra>ia?vec2(1.,ia/ra):vec2(ra/ia,1.);s/=zm;
+          vec2 u=(v-.5)*s+.5;u.x+=pan*(1.-s.x)*.5;
+          float d=texture2D(dp,u).r;vec2 o=off*(d-.42)*vec2(.045,.03);
+          d=texture2D(dp,u+o*.5).r;o=off*(d-.42)*vec2(.045,.03);
+          gl_FragColor=texture2D(im,clamp(u+o,.001,.999));}`;
+        const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw 0; return s; };
+        const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw 0;
+        gl.useProgram(pr);
+        const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        const U = (n) => gl.getUniformLocation(pr, n);
+        const tex = (unit, el) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+          [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, el); };
+        const dimg = new Image(); dimg.src = 's/portada-profundidad.webp';
+        const ready = () => Promise.all([img.decode ? img.decode() : Promise.resolve(), dimg.decode ? dimg.decode() : Promise.resolve()]);
+        ready().then(() => {
+          tex(0, img); tex(1, dimg); gl.uniform1i(U('im'), 0); gl.uniform1i(U('dp'), 1);
+          gl.uniform2f(U('ir'), img.naturalWidth, img.naturalHeight);
+          const uRes = U('res'), uOff = U('off'), uPan = U('pan'), uZm = U('zm');
+          draw = (ox, oy, pn) => {
+            const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+            if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+            gl.uniform2f(uRes, w, h); gl.uniform2f(uOff, ox, oy); gl.uniform1f(uPan, pn); gl.uniform1f(uZm, 1.08);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          };
+          draw(0, 0, 0);
+          const px = new Uint8Array(4); gl.readPixels(cv.width >> 1, cv.height >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          if (gl.getError() === gl.NO_ERROR && px[0] + px[1] + px[2] > 0) intro.classList.add('gl'); else draw = null;
+        }).catch(() => { draw = null; });
+      }
+    } catch (e) { draw = null; }
+
+    const frame = (t) => {
+      if (!running) return;
+      if (!reduce && !drag && t - last > 2600) { tx = Math.sin(t * .00032) * .85; ty = Math.cos(t * .00021) * .35; pan = tx; }
+      const k = drag ? .25 : .06; cx += (tx - cx) * k; cy += (ty - cy) * k;
+      stage.style.transform = intro.classList.contains('s2') ? `perspective(1400px) rotateY(${(-cx * 3.2).toFixed(2)}deg) rotateX(${(cy * 1.6).toFixed(2)}deg)` : '';
+      if (draw && intro.classList.contains('gl')) draw(cx, cy * .6, cx);
+      else img.style.objectPosition = `${(50 + cx * 50).toFixed(1)}% 50%`;
+      raf = requestAnimationFrame(frame);
+    };
+    return {
+      run(){ if (running) return; running = true; last = 0; raf = requestAnimationFrame(frame); },
+      stop(){ running = false; cancelAnimationFrame(raf); }
+    };
+  })();
+  $('iH').innerHTML = words('Tus pies, estudiados') + ' <em>' + words('al detalle.') + '</em>';
   optC('inicio');
+  startIntro();
 })();
 </script></html>
