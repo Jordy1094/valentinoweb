@@ -211,15 +211,29 @@ p{margin:0}
 .I{position:fixed;inset:0;z-index:60;background:var(--ink);color:#fff;overflow:hidden;transition:opacity .8s var(--ease),transform 1s var(--ease);touch-action:none;cursor:grab}
 .I.drag{cursor:grabbing}
 .I.out{opacity:0;transform:scale(1.06);pointer-events:none}
-.I-stage{position:absolute;inset:-4%;clip-path:circle(0% at 50% 50%);transform:scale(1.25);opacity:0;visibility:hidden;transition:clip-path 1.6s var(--ease),transform 2.2s var(--ease),opacity .4s,visibility 0s .4s}
-.I.s2 .I-stage{clip-path:circle(80% at 50% 50%);transform:scale(1);opacity:1;visibility:visible;transition:clip-path 1.6s var(--ease),transform 2.2s var(--ease),opacity .4s,visibility 0s}
-.I-tilt{position:absolute;inset:0}
-.I-stage canvas,.I-stage img{position:absolute;inset:0;width:100%;height:100%;display:block}
-.I-stage img{object-fit:cover}
-.I-stage canvas{opacity:0;transition:opacity .4s}
-.I.gl .I-stage canvas{opacity:1}
-.I.gl .I-stage img{visibility:hidden}
-.I-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(11,43,48,.62) 0,rgba(11,43,48,0) 26%),linear-gradient(90deg,rgba(11,43,48,.6) 0,rgba(11,43,48,0) 58%),linear-gradient(0deg,rgba(11,43,48,.92) 0,rgba(11,43,48,.55) 34%,rgba(11,43,48,0) 62%);opacity:0;transition:opacity 1.2s .5s}
+.I-stage{position:absolute;inset:0;background:var(--paper);clip-path:circle(0% at 50% 50%);opacity:0;visibility:hidden;transition:clip-path 1.6s var(--ease),opacity .4s,visibility 0s .4s}
+.I.s2 .I-stage{clip-path:circle(85% at 50% 50%);opacity:1;visibility:visible;transition:clip-path 1.6s var(--ease),opacity .4s,visibility 0s}
+.I-view{position:absolute;left:0;top:0;width:100%;height:100%;perspective:1200px;overflow:hidden}
+.I-scene{position:absolute;left:50%;top:50%;width:var(--sw,1600px);height:var(--sh,1000px);transform-style:preserve-3d;transform:translate(-50%,-50%) scale(1.18);transition:transform 2.2s var(--ease)}
+.I.s2 .I-scene{transition:none}
+.I-scene .L{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.I-scene .scan{animation:scan 3.4s ease-in-out infinite alternate}
+.I-scene .scan2{animation:scan2 2.6s ease-in-out infinite alternate}
+@keyframes scan{to{transform:translateY(250px)}}
+@keyframes scan2{to{transform:translateY(160px)}}
+.I-scene .bob{animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-14px)}}
+.I-scene .sway{animation:sway2 6s ease-in-out infinite}
+.I-scene .sway2{animation:sway2 7.5s ease-in-out infinite reverse}
+@keyframes sway2{50%{transform:rotate(2deg)}}
+.I-scene .glow{animation:glow 4s ease-in-out infinite}
+@keyframes glow{50%{opacity:.7}}
+.I-scene .bar{transform-box:fill-box;transform-origin:left;animation:bar 3s ease-in-out infinite alternate}
+.I-scene .b2{animation-delay:-1s}.I-scene .b3{animation-delay:-2s}
+@keyframes bar{from{transform:scaleX(.7)}}
+.I-scene .ringc{animation:ringc 4s ease-in-out infinite alternate}
+@keyframes ringc{from{stroke-dashoffset:140}}
+.I-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(246,250,248,.94) 0,rgba(246,250,248,.7) 30%,rgba(246,250,248,0) 52%),linear-gradient(0deg,rgba(246,250,248,.85) 0,rgba(246,250,248,0) 30%);opacity:0;transition:opacity 1.2s .5s}
 .I.s2 .I-shade{opacity:1}
 .I-logo{position:absolute;left:50%;top:50%;z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;transform:translate(-50%,-50%);transform-origin:0 0;transition:left 1.2s var(--ease),top 1.2s var(--ease),transform 1.2s var(--ease);pointer-events:none}
 .I-logo svg{width:120px;height:120px;overflow:visible}
@@ -232,37 +246,219 @@ p{margin:0}
 .I.s1 .I-logo text,.I.s1 .I-logo small{opacity:1}
 .I.s1 .I-logo b{opacity:1;transform:none;letter-spacing:.32em}
 .I.s2 .I-logo small{opacity:0;transition-delay:0s}
+.I.s2 .I-logo circle{stroke:var(--turq)}
+.I.s2 .I-logo text{fill:var(--ink)}
+.I.s2 .I-logo b{color:var(--ink)}
+.I-logo circle,.I-logo text,.I-logo b{transition-property:stroke-dashoffset,opacity,transform,letter-spacing,stroke,fill,color}
 .I.s2 .I-logo{left:max(20px,calc((100% - 1180px) / 2 + 18px));top:max(18px,env(safe-area-inset-top,0px));transform:translate(0,0) scale(.5)}
-.I-copy{position:absolute;left:0;right:0;bottom:0;z-index:3;padding-top:24px;padding-bottom:max(36px,calc(env(safe-area-inset-bottom,0px) + 22px));display:flex;flex-direction:column;align-items:flex-start;gap:14px;pointer-events:none}
+.I-copy{position:absolute;left:0;right:0;top:0;bottom:0;z-index:3;padding-top:96px;padding-bottom:max(36px,calc(env(safe-area-inset-bottom,0px) + 22px));display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;pointer-events:none}
 .I-copy>*{pointer-events:auto}
-.I-copy h1{font-size:clamp(40px,6.4vw,92px);max-width:13ch;color:#fff}
-.I-copy h1 em{color:var(--mint)}
+.I-copy h1{font-size:clamp(40px,5.6vw,86px);max-width:11ch;color:var(--ink)}
+.I-copy h1 em{color:var(--turq)}
 .I-copy .w>span{animation-play-state:paused}
 .I.s2 .I-copy .w>span{animation-play-state:running;animation-delay:calc(var(--i) * 70ms + 900ms)}
 .I-kick,.I-sub,.I-row{opacity:0;transform:translateY(14px);transition:opacity .9s,transform .9s var(--ease)}
-.I-kick{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--mint);transition-delay:.8s}
-.I-sub{font-size:clamp(17px,1.6vw,20px);color:var(--on-ink);max-width:40ch;transition-delay:1.5s}
+.I-kick{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--turq);transition-delay:.8s}
+.I-sub{font-size:clamp(17px,1.6vw,20px);color:var(--text-2);max-width:34ch;transition-delay:1.5s}
 .I-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;transition-delay:1.7s;margin-top:6px}
 .I.s2 .I-kick,.I.s2 .I-sub,.I.s2 .I-row{opacity:1;transform:none}
 .I-go{min-height:58px;padding:0 28px;font-size:17px}
 .I-go svg{transition:transform .4s var(--ease)}
 .I-go:hover svg{transform:translateX(5px)}
-.I-hint{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--on-ink-2)}
-.I-hint i{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--on-ink-2);display:grid;place-items:center;font-style:normal;animation:sway 2.4s ease-in-out infinite}
+.I-hint{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--text-2)}
+.I-hint i{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--text-2);display:grid;place-items:center;font-style:normal;animation:sway 2.4s ease-in-out infinite}
 @keyframes sway{50%{transform:translateX(6px)}}
-.I-ref{left:auto;right:16px;bottom:auto;top:max(22px,env(safe-area-inset-top,0px));z-index:3;opacity:0;transition:opacity 1s 1.8s}
+.I-ref{display:none;left:auto;right:16px;bottom:auto;top:max(22px,env(safe-area-inset-top,0px));z-index:3;opacity:0;transition:opacity 1s 1.8s}
 .I.s2 .I-ref{opacity:1}
 @media (max-width:880px){
   .I-logo svg{width:96px;height:96px}
   .I-logo b{font-size:22px}
   .I-go{width:100%;max-width:340px}
 }
+@media (max-width:700px){
+  .I-view{top:72px;height:52%}
+  .I-view::after{content:"";position:absolute;left:0;right:0;bottom:0;height:28%;background:linear-gradient(0deg,var(--paper),rgba(246,250,248,0));pointer-events:none}
+  .I-shade{background:none}
+  .I-copy{top:auto;justify-content:flex-end;padding-top:0}
+  .I-copy h1{font-size:clamp(36px,10.5vw,46px)}
+}
 .I-hint .ht{display:none}
 @media (hover:none){.I-hint .hm{display:none}.I-hint .ht{display:inline}}
 @media (prefers-reduced-motion:reduce){.I-hint i{animation:none}}
 </style>
 <div class="I" id="intro" role="region" aria-label="Bienvenida a VALENTINO">
-  <div class="I-stage"><div class="I-tilt" id="iTilt"><img id="iImg" src="s/portada.webp" alt="Imagen referencial: escritorio con una computadora que muestra el estudio de la pisada y plantillas de colores" width="1815" height="1521"><canvas id="iGl" aria-hidden="true"></canvas></div></div>
+  <div class="I-stage"><div class="I-view" id="iView"><div class="I-scene" id="iScene" aria-hidden="true">
+<svg class="L" data-z="-260" viewBox="0 0 1600 1000" style="overflow:visible">
+  <defs>
+    <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4FAF7"/><stop offset="1" stop-color="#DDEFE7"/></linearGradient>
+    <linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#EAF6F1"/><stop offset="1" stop-color="#D7EEE5"/></linearGradient>
+    <linearGradient id="gBeam" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE5DC"/><stop offset="1" stop-color="#B9D8CC"/></linearGradient>
+  </defs>
+  <rect x="-500" y="-300" width="2600" height="1110" fill="url(#gWall)"/>
+  <rect x="-500" y="805" width="2600" height="500" fill="url(#gFloor)"/>
+  <rect x="-500" y="790" width="2600" height="16" fill="#EEF6F2"/>
+  <path d="M1330 660V200a150 150 0 0 1 300 0v460z" fill="#E7F2ED"/>
+  <path d="M1350 650V205a130 130 0 0 1 260 0v445z" fill="url(#gGlass)"/>
+  <path d="M1480 75v575M1350 330h260" stroke="#E2EEE9" stroke-width="10"/>
+  <path d="M1330 662h300" stroke="#E2EEE9" stroke-width="14" stroke-linecap="round"/>
+  <path class="beam" d="M1350 210L1610 210L900 1000L-120 1000Z" fill="url(#gBeam)" opacity=".55"/>
+  <g opacity=".55"><circle cx="300" cy="250" r="64" fill="none" stroke="#BFE3D6" stroke-width="2"/><circle cx="300" cy="250" r="54" fill="none" stroke="#BFE3D6" stroke-width="1"/><text x="300" y="276" text-anchor="middle" font-family="Bodoni Moda, Didot, serif" font-style="italic" font-size="70" fill="#9FD3C3">V</text></g>
+</svg>
+
+<svg class="L" data-z="-70" viewBox="0 0 1600 1000" style="overflow:visible">
+  <defs>
+    <radialGradient id="gGlow"><stop offset="0" stop-color="#FFFDF4" stop-opacity=".95"/><stop offset=".5" stop-color="#FFF8E6" stop-opacity=".35"/><stop offset="1" stop-color="#FFF8E6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gPot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#F1F6F4"/><stop offset="1" stop-color="#DCE7E2"/></linearGradient>
+    <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4FAE8B"/><stop offset="1" stop-color="#1F6B57"/></linearGradient>
+    <linearGradient id="gLeaf2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6CC2A0"/><stop offset="1" stop-color="#2E8A6C"/></linearGradient>
+    <path id="leaf" d="M0 0C34-22 62-78 0-150C-62-78-34-22 0 0Z"/>
+  </defs>
+  <!-- lámpara -->
+  <circle class="glow" cx="640" cy="360" r="190" fill="url(#gGlow)"/>
+  <ellipse cx="520" cy="702" rx="52" ry="10" fill="#C9DCD4"/>
+  <ellipse cx="520" cy="697" rx="46" ry="9" fill="#FFFFFF"/>
+  <path d="M520 694L466 470L600 300" fill="none" stroke="#F6FAF8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M520 694L466 470L600 300" fill="none" stroke="#DCE8E3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(4 0)"/>
+  <circle cx="466" cy="470" r="9" fill="#E3EDE9"/><circle cx="600" cy="300" r="10" fill="#E3EDE9"/>
+  <path d="M588 276L648 262Q676 300 690 344L612 362Q604 318 588 276Z" fill="#FFFFFF" stroke="#E0EBE6" stroke-width="2"/>
+  <path d="M612 362L690 344" stroke="#FFF6D8" stroke-width="6" stroke-linecap="round"/>
+  <!-- planta -->
+  <g class="sway" style="transform-origin:1290px 610px">
+    <use href="#leaf" transform="translate(1290 610) rotate(-58) scale(1.05)" fill="url(#gLeaf)"/>
+    <use href="#leaf" transform="translate(1290 610) rotate(-28) scale(1.3)" fill="url(#gLeaf2)"/>
+    <use href="#leaf" transform="translate(1290 610) rotate(4) scale(1.45)" fill="url(#gLeaf)"/>
+    <use href="#leaf" transform="translate(1290 610) rotate(34) scale(1.25)" fill="url(#gLeaf2)"/>
+    <use href="#leaf" transform="translate(1290 610) rotate(62) scale(1)" fill="url(#gLeaf)"/>
+    <path d="M1290 610l-150-80M1290 610l-90-170M1290 610l15-215M1290 610l110-150M1290 610l130-70" stroke="#CDEBDD" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+  </g>
+  <path d="M1246 600h88l-8 100h-72z" fill="url(#gPot)"/>
+  <ellipse cx="1290" cy="600" rx="44" ry="8" fill="#E3ECE8"/>
+  <!-- florero -->
+  <g class="sway2" style="transform-origin:1480px 620px">
+    <path d="M1480 620C1478 560 1470 520 1452 470M1480 620C1484 540 1500 500 1520 455M1480 620C1480 560 1486 520 1490 430" fill="none" stroke="#5D9F86" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#FFFFFF" stroke="#E6D3E8" stroke-width="1.5"><circle cx="1452" cy="468" r="11"/><circle cx="1462" cy="490" r="9"/><circle cx="1520" cy="453" r="12"/><circle cx="1510" cy="478" r="9"/><circle cx="1490" cy="428" r="12"/><circle cx="1488" cy="452" r="9"/></g>
+    <g fill="#F5C9D9"><circle cx="1452" cy="468" r="3"/><circle cx="1520" cy="453" r="3"/><circle cx="1490" cy="428" r="3"/></g>
+  </g>
+  <path d="M1458 620h44c6 30 6 60-2 80h-40c-8-20-8-50-2-80z" fill="url(#gPot)"/>
+</svg>
+
+<svg class="L" data-z="0" viewBox="0 0 1600 1000" style="overflow:visible">
+  <defs>
+    <linearGradient id="gHeat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset=".2" stop-color="#FFB347"/><stop offset=".36" stop-color="#FF7B47"/><stop offset=".5" stop-color="#3FB8A2"/><stop offset=".62" stop-color="#2D8CFF"/><stop offset=".78" stop-color="#FFB347"/><stop offset="1" stop-color="#FF5A4A"/></linearGradient>
+    <linearGradient id="gBezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEF4F1"/></linearGradient>
+    <linearGradient id="gScreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E3439"/><stop offset="1" stop-color="#0A2529"/></linearGradient>
+    <clipPath id="cScr"><rect x="618" y="188" width="564" height="334" rx="6"/></clipPath>
+    <filter id="fSoft"><feGaussianBlur stdDeviation="3"/></filter>
+    <g id="foot">
+      <path d="M-8-70C18-72 36-58 36-34C36-10 24 10 22 35C20 62 30 78 24 95C18 110-14 112-22 95C-30 78-18 52-22 28C-26 4-36-14-34-38C-32-60-24-69-8-70Z"/>
+      <circle cx="-22" cy="-86" r="10"/><circle cx="-5" cy="-93" r="8"/><circle cx="9" cy="-91" r="7"/><circle cx="21" cy="-84" r="6"/><circle cx="31" cy="-74" r="5"/>
+    </g>
+  </defs>
+  <ellipse cx="900" cy="704" rx="120" ry="12" fill="#C7D9D1" opacity=".8"/>
+  <path d="M872 566h56l-6 128h-44z" fill="#EEF4F1"/>
+  <path d="M906 566h22l-6 128h-14z" fill="#DCE7E2"/>
+  <ellipse cx="900" cy="697" rx="96" ry="12" fill="#F7FAF9" stroke="#DDE8E3" stroke-width="2"/>
+  <rect x="600" y="170" width="600" height="400" rx="20" fill="url(#gBezel)" stroke="#DCE7E2" stroke-width="2"/>
+  <rect x="618" y="188" width="564" height="334" rx="6" fill="url(#gScreen)"/>
+  <circle cx="900" cy="547" r="5" fill="#8ED8C1"/>
+  <g clip-path="url(#cScr)">
+    <rect x="618" y="188" width="564" height="30" fill="#123F45"/>
+    <g fill="#8ED8C1"><circle cx="636" cy="203" r="4"/><circle cx="650" cy="203" r="4" opacity=".6"/><circle cx="664" cy="203" r="4" opacity=".35"/></g>
+    <text x="900" y="208" text-anchor="middle" font-family="Hanken Grotesk, sans-serif" font-size="13" font-weight="600" fill="#CDEEE2" letter-spacing="2">ESTUDIO DE LA PISADA</text>
+    <rect x="618" y="218" width="54" height="304" fill="#0C2F34"/>
+    <g fill="#1E5359"><rect x="632" y="236" width="26" height="26" rx="7"/><rect x="632" y="276" width="26" height="26" rx="7"/><rect x="632" y="316" width="26" height="26" rx="7"/></g>
+    <rect x="632" y="236" width="26" height="26" rx="7" fill="#3FB8A2"/>
+    <g transform="translate(780 372) scale(-1.15 1.15)"><use href="#foot" fill="#163E44"/></g>
+    <g transform="translate(910 372) scale(1.15)"><use href="#foot" fill="#163E44"/></g>
+    <g filter="url(#fSoft)">
+      <g transform="translate(780 372) scale(-1.05 1.05)"><use href="#foot" fill="url(#gHeat)"/></g>
+      <g transform="translate(910 372) scale(1.05)"><use href="#foot" fill="url(#gHeat)"/></g>
+    </g>
+    <g font-family="Hanken Grotesk, sans-serif" font-size="12" fill="#A9CCC6" text-anchor="middle"><text x="780" y="500">Izquierdo</text><text x="910" y="500">Derecho</text></g>
+    <rect class="scan" x="700" y="240" width="290" height="3" fill="#8ED8C1" opacity=".9"/>
+    <g font-family="Hanken Grotesk, sans-serif" font-size="12" fill="#A9CCC6">
+      <text x="1030" y="252">Antepié</text><rect x="1030" y="260" width="130" height="7" rx="3.5" fill="#1E5359"/><rect class="bar b1" x="1030" y="260" width="96" height="7" rx="3.5" fill="#FFB347"/>
+      <text x="1030" y="296">Arco</text><rect x="1030" y="304" width="130" height="7" rx="3.5" fill="#1E5359"/><rect class="bar b2" x="1030" y="304" width="48" height="7" rx="3.5" fill="#3FB8A2"/>
+      <text x="1030" y="340">Talón</text><rect x="1030" y="348" width="130" height="7" rx="3.5" fill="#1E5359"/><rect class="bar b3" x="1030" y="348" width="110" height="7" rx="3.5" fill="#FF7B47"/>
+    </g>
+    <circle cx="1095" cy="440" r="40" fill="none" stroke="#1E5359" stroke-width="9"/>
+    <circle class="ringc" cx="1095" cy="440" r="40" fill="none" stroke="#8ED8C1" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="80" transform="rotate(-90 1095 440)"/>
+    <text x="1095" y="446" text-anchor="middle" font-family="Hanken Grotesk, sans-serif" font-size="17" font-weight="700" fill="#EAF6F2">68%</text>
+    <path d="M618 188h564v120L618 260z" fill="#fff" opacity=".04"/>
+  </g>
+</svg>
+
+<svg class="L" data-z="40" viewBox="0 0 1600 1000" style="overflow:visible">
+  <defs>
+    <linearGradient id="gDesk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBDCC7"/><stop offset="1" stop-color="#DCC5A6"/></linearGradient>
+    <linearGradient id="gEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFB28D"/><stop offset="1" stop-color="#B99A74"/></linearGradient>
+  </defs>
+  <path d="M-400 700H2000V776H-400Z" fill="url(#gDesk)"/>
+  <path d="M-400 712C200 718 700 706 2000 716M-400 740C300 748 1100 734 2000 744M-400 760C500 764 1200 756 2000 762" fill="none" stroke="#D9C2A3" stroke-width="1.5" opacity=".7"/>
+  <path d="M-400 776H2000V814H-400Z" fill="url(#gEdge)"/>
+  <path d="M-400 814H2000V830H-400Z" fill="#9FBFB2" opacity=".35"/>
+  <path d="M160 830h26v170h-26zM1414 830h26v170h-26z" fill="#C9B08E"/>
+  <!-- teclado -->
+  <path d="M768 716H1032L1048 752H752Z" fill="#FBFDFC" stroke="#E1EAE6" stroke-width="2"/>
+  <path d="M774 726H1026M770 735H1030M766 744H1034" stroke="#E6EEEA" stroke-width="1.5"/>
+  <path d="M740 760C780 766 1020 766 1060 760" stroke="#000" stroke-opacity=".06" stroke-width="6" fill="none"/>
+  <!-- cuaderno -->
+  <path d="M1150 736H1250L1262 762H1142Z" fill="#0B7F7C"/>
+  <path d="M1148 758H1262L1264 764H1142Z" fill="#F4F8F6"/>
+  <path d="M1170 732L1260 748" stroke="#0B2B30" stroke-width="4" stroke-linecap="round"/>
+</svg>
+
+<svg class="L" data-z="120" viewBox="0 0 1600 1000" style="overflow:visible">
+  <defs>
+    <path id="sole" d="M0-130C40-130 52-95 52-60C52-20 34 10 32 45C30 80 40 95 38 110C34 130 16 135 0 135C-18 135-36 128-38 108C-40 85-28 60-30 30C-32 0-50-30-50-65C-50-105-36-130 0-130Z"/>
+    <linearGradient id="gS1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B5EAD8"/><stop offset="1" stop-color="#6CC9AE"/></linearGradient>
+    <linearGradient id="gS2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#57CDB6"/><stop offset="1" stop-color="#0B8F88"/></linearGradient>
+    <linearGradient id="gS3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDEAE5"/></linearGradient>
+  </defs>
+  <g transform="translate(610 752) scale(1 .4)"><ellipse rx="70" ry="150" fill="#000" opacity=".09" transform="translate(10 18) rotate(78)"/><g transform="rotate(78)"><use href="#sole" fill="url(#gS1)"/><use href="#sole" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5" transform="scale(.86)"/></g></g>
+  <g transform="translate(395 760) scale(1 .4)"><ellipse rx="70" ry="150" fill="#000" opacity=".09" transform="translate(10 18) rotate(-70)"/><g transform="rotate(-70)"><use href="#sole" fill="url(#gS3)"/><use href="#sole" fill="#8ED8C1" opacity=".55" transform="translate(0 -30) scale(.7 .55)"/></g></g>
+  <g transform="translate(1340 756) scale(1 .4)"><ellipse rx="70" ry="150" fill="#000" opacity=".09" transform="translate(10 18) rotate(100)"/><g transform="rotate(100)"><use href="#sole" fill="url(#gS2)"/><use href="#sole" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" transform="scale(.86)"/></g></g>
+  <!-- lentes -->
+  <g fill="none" stroke="#0B2B30" stroke-width="3" opacity=".85"><ellipse cx="1478" cy="748" rx="24" ry="9"/><ellipse cx="1534" cy="750" rx="24" ry="9"/><path d="M1502 748q4-4 8 0"/></g>
+</svg>
+
+<svg class="L" data-z="210" viewBox="0 0 1600 1000" style="overflow:visible">
+  <defs>
+    <clipPath id="cCirc"><circle cx="1255" cy="250" r="96"/></clipPath>
+    <filter id="fShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#0B2B30" flood-opacity=".22"/></filter>
+    <radialGradient id="gPress"><stop offset="0" stop-color="#FF7B47"/><stop offset=".55" stop-color="#FFB347" stop-opacity=".7"/><stop offset="1" stop-color="#FFB347" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g class="bob">
+    <circle cx="1255" cy="250" r="106" fill="#FFFFFF" filter="url(#fShadow)"/>
+    <g clip-path="url(#cCirc)">
+      <rect x="1150" y="150" width="210" height="200" fill="#E6F2ED"/>
+      <path d="M1150 300L1360 220V350H1150Z" fill="#CDEEE2"/>
+      <g transform="translate(1255 258) rotate(-14) scale(.9)">
+        <path d="M-8-70C18-72 36-58 36-34C36-10 24 10 22 35C20 62 30 78 24 95C18 110-14 112-22 95C-30 78-18 52-22 28C-26 4-36-14-34-38C-32-60-24-69-8-70Z" fill="#FFFFFF" stroke="#0B7F7C" stroke-width="3"/>
+        <g fill="#fff" stroke="#0B7F7C" stroke-width="3"><circle cx="-22" cy="-86" r="10"/><circle cx="-5" cy="-93" r="8"/><circle cx="9" cy="-91" r="7"/><circle cx="21" cy="-84" r="6"/><circle cx="31" cy="-74" r="5"/></g>
+        <circle cx="0" cy="-48" r="26" fill="url(#gPress)"/><circle cx="0" cy="84" r="24" fill="url(#gPress)"/>
+        <g fill="#0B7F7C" opacity=".35"><circle cx="-10" cy="-10" r="3"/><circle cx="8" cy="-10" r="3"/><circle cx="-8" cy="14" r="3"/><circle cx="8" cy="14" r="3"/><circle cx="-6" cy="38" r="3"/><circle cx="8" cy="38" r="3"/><circle cx="-4" cy="60" r="3"/><circle cx="10" cy="60" r="3"/></g>
+      </g>
+      <rect class="scan2" x="1150" y="170" width="210" height="2.5" fill="#0B7F7C" opacity=".7"/>
+    </g>
+    <circle cx="1255" cy="250" r="96" fill="none" stroke="#8ED8C1" stroke-width="2"/>
+    <rect x="1180" y="364" width="150" height="34" rx="17" fill="#0B2B30"/>
+    <circle cx="1200" cy="381" r="5" fill="#8ED8C1"/>
+    <text x="1262" y="386" text-anchor="middle" font-family="Hanken Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#EAF6F2" letter-spacing=".5">Estudio de pisada</text>
+  </g>
+</svg>
+
+<svg class="L" data-z="330" viewBox="0 0 1600 1000" style="overflow:visible">
+  <defs><filter id="fBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter></defs>
+  <g filter="url(#fBlur)" opacity=".92">
+    <path d="M-60 1060C-20 900 60 800 230 760C200 860 120 980-60 1060Z" fill="#1F6B57"/>
+    <path d="M-80 980C-60 860 0 780 140 720C150 820 60 930-80 980Z" fill="#2E8A6C"/>
+    <path d="M1700 1060C1640 930 1560 880 1450 870C1490 960 1580 1030 1700 1060Z" fill="#2E8A6C"/>
+  </g>
+</svg>
+</div>
+</div></div>
   <div class="I-shade" aria-hidden="true"></div>
   <div class="I-logo" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="o" cx="50" cy="50" r="47"></circle><circle class="o2" cx="50" cy="50" r="41"></circle><text x="50" y="65" text-anchor="middle">V</text></svg><b>VALENTINO</b><small>Podología · Inyectables</small></div>
   <span class="ref I-ref">Imagen referencial</span>
@@ -270,7 +466,7 @@ p{margin:0}
     <p class="I-kick">Consultorio VALENTINO</p>
     <h1 class="words" id="iH"></h1>
     <p class="I-sub">Podología clínica e inyectables con receta, con atención cercana y cuidadosa.</p>
-    <div class="I-row"><button type="button" class="btn b-mint I-go" id="iGo">Ver los servicios <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+    <div class="I-row"><button type="button" class="btn b-ink I-go" id="iGo">Ver los servicios <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
     <p class="I-hint"><i aria-hidden="true">↔</i><span class="hm">Mueve el mouse o usa la rueda para recorrer el consultorio</span><span class="ht">Desliza el dedo para recorrer el consultorio</span></p></div>
   </div>
 </div>
@@ -484,74 +680,42 @@ p{margin:0}
   }
   $('iGo').onclick = leaveIntro;
 
-  // Movimiento: el puntero, la rueda del mouse o el arrastre mueven la vista; si nadie toca, se mece sola.
+  // Movimiento: el puntero, la rueda del mouse o el arrastre giran la escena en 3D; si nadie toca, se mece sola.
   const depth = (() => {
-    const stage = $('iTilt'), cv = $('iGl'), img = $('iImg');
-    let tx = 0, ty = 0, cx = 0, cy = 0, pan = 0, last = 0, raf = 0, drag = null, running = false, gl = null, draw = null;
+    const view = $('iView'), scene = $('iScene'), layers = [...scene.querySelectorAll('.L')];
+    const P = 1200;
+    layers.forEach(l => { const z = +l.dataset.z; l.style.transform = `translateZ(${z}px) scale(${((P - z) / P).toFixed(3)})`; });
+    let tx = 0, ty = 0, cx = 0, cy = 0, pan = 0, last = 0, raf = 0, drag = null, running = false, W = 0, H = 0, sw = 0;
+    const size = () => {
+      W = view.clientWidth; H = view.clientHeight;
+      sw = Math.max(W, H * 1.6) * (W > 700 ? 1.06 : 1.14);
+      scene.style.setProperty('--sw', sw.toFixed(0) + 'px'); scene.style.setProperty('--sh', (sw / 1.6).toFixed(0) + 'px');
+    };
+    new ResizeObserver(size).observe(view); size();
     const touch = () => { last = performance.now(); };
+    const clamp = (v) => Math.max(-1, Math.min(1, v));
     intro.addEventListener('pointermove', e => {
-      if (drag) { pan = Math.max(-1, Math.min(1, drag.p - (e.clientX - drag.x) / (intro.clientWidth * .5))); tx = pan; touch(); return; }
+      if (drag) { pan = clamp(drag.p - (e.clientX - drag.x) / (intro.clientWidth * .45)); tx = pan; touch(); return; }
       if (e.pointerType !== 'mouse') return;
       tx = (e.clientX / intro.clientWidth) * 2 - 1; ty = (e.clientY / intro.clientHeight) * 2 - 1; pan = tx; touch();
     });
     intro.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = { x: e.clientX, p: pan }; intro.classList.add('drag'); touch(); });
     const up = () => { drag = null; intro.classList.remove('drag'); };
     intro.addEventListener('pointerup', up); intro.addEventListener('pointercancel', up);
-    intro.addEventListener('wheel', e => { e.preventDefault(); pan = Math.max(-1, Math.min(1, pan + (e.deltaY + e.deltaX) * .0016)); tx = pan; touch(); }, { passive: false });
-    addEventListener('keydown', e => { if (intro.hidden) return; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { pan = Math.max(-1, Math.min(1, pan + (e.key === 'ArrowRight' ? .2 : -.2))); tx = pan; touch(); } });
-
-    // WebGL: cada píxel se desplaza según su profundidad, así la escena "gira" en 3D
-    try {
-      gl = cv.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false });
-      if (gl) {
-        const vs = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0.,1.);}';
-        const fs = `precision mediump float;varying vec2 v;uniform sampler2D im,dp;uniform vec2 res,ir,off;uniform float pan,zm;
-          void main(){float ra=res.x/res.y,ia=ir.x/ir.y;vec2 s=ra>ia?vec2(1.,ia/ra):vec2(ra/ia,1.);s/=zm;
-          vec2 u=(v-.5)*s+.5;u.x+=pan*(1.-s.x)*.5;
-          float d=texture2D(dp,u).r;vec2 o=off*(d-.42)*vec2(.045,.03);
-          d=texture2D(dp,u+o*.5).r;o=off*(d-.42)*vec2(.045,.03);
-          gl_FragColor=texture2D(im,clamp(u+o,.001,.999));}`;
-        const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw 0; return s; };
-        const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
-        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw 0;
-        gl.useProgram(pr);
-        const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-        const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-        const U = (n) => gl.getUniformLocation(pr, n);
-        const tex = (unit, el) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
-          [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, el); };
-        const dimg = new Image(); dimg.src = 's/portada-profundidad.webp';
-        const ready = () => Promise.all([img.decode ? img.decode() : Promise.resolve(), dimg.decode ? dimg.decode() : Promise.resolve()]);
-        ready().then(() => {
-          tex(0, img); tex(1, dimg); gl.uniform1i(U('im'), 0); gl.uniform1i(U('dp'), 1);
-          gl.uniform2f(U('ir'), img.naturalWidth, img.naturalHeight);
-          const uRes = U('res'), uOff = U('off'), uPan = U('pan'), uZm = U('zm');
-          draw = (ox, oy, pn) => {
-            const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
-            if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
-            gl.uniform2f(uRes, w, h); gl.uniform2f(uOff, ox, oy); gl.uniform1f(uPan, pn); gl.uniform1f(uZm, 1.08);
-            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-          };
-          draw(0, 0, 0);
-          const px = new Uint8Array(4); gl.readPixels(cv.width >> 1, cv.height >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-          if (gl.getError() === gl.NO_ERROR && px[0] + px[1] + px[2] > 0) intro.classList.add('gl'); else draw = null;
-        }).catch(() => { draw = null; });
-      }
-    } catch (e) { draw = null; }
-
+    intro.addEventListener('wheel', e => { e.preventDefault(); pan = clamp(pan + (e.deltaY + e.deltaX) * .0016); tx = pan; touch(); }, { passive: false });
+    addEventListener('keydown', e => { if (intro.hidden) return; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { pan = clamp(pan + (e.key === 'ArrowRight' ? .2 : -.2)); tx = pan; touch(); } });
     const frame = (t) => {
       if (!running) return;
-      if (!reduce && !drag && t - last > 2600) { tx = Math.sin(t * .00032) * .85; ty = Math.cos(t * .00021) * .35; pan = tx; }
-      const k = drag ? .25 : .06; cx += (tx - cx) * k; cy += (ty - cy) * k;
-      stage.style.transform = intro.classList.contains('s2') ? `perspective(1400px) rotateY(${(-cx * 3.2).toFixed(2)}deg) rotateX(${(cy * 1.6).toFixed(2)}deg)` : '';
-      if (draw && intro.classList.contains('gl')) draw(cx, cy * .6, cx);
-      else img.style.objectPosition = `${(50 + cx * 50).toFixed(1)}% 50%`;
+      if (!reduce && !drag && t - last > 2600) { tx = Math.sin(t * .00032) * .8; ty = Math.cos(t * .00021) * .3; pan = tx; }
+      const k = drag ? .2 : .055; cx += (tx - cx) * k; cy += (ty - cy) * k;
+      if (intro.classList.contains('s2')) {
+        const range = (sw - W) / 2 * .8, base = W > 700 ? W * .1 : 0;
+        scene.style.transform = `translate(-50%,-50%) translateX(${(base - cx * range).toFixed(1)}px) rotateY(${(-cx * 9).toFixed(2)}deg) rotateX(${(cy * 3.5).toFixed(2)}deg)`;
+      }
       raf = requestAnimationFrame(frame);
     };
     return {
-      run(){ if (running) return; running = true; last = 0; raf = requestAnimationFrame(frame); },
+      run(){ if (running) return; running = true; last = 0; scene.style.transform = ''; raf = requestAnimationFrame(frame); },
       stop(){ running = false; cancelAnimationFrame(raf); }
     };
   })();
