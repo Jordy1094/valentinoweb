@@ -298,6 +298,32 @@ p{margin:0}
 .I-hint .ht{display:none}
 @media (hover:none){.I-hint .hm{display:none}.I-hint .ht{display:inline}}
 @media (prefers-reduced-motion:reduce){.I-hint i{animation:none}}
+
+/* Portada cinematográfica a pantalla completa: el video cubre todo, con un velo verde profundo,
+   grano fino y un leve desenfoque para que su baja resolución se lea como estilo y no como píxeles */
+.I-wall,.I-bg,.I-bgveil{display:none}
+.I-card{left:0;right:0;top:0;bottom:0;width:auto;margin:0;aspect-ratio:auto;border-radius:0;box-shadow:none;background:var(--ink);transform:none!important;opacity:0;transition:opacity 1.4s .4s}
+.I.s2 .I-card{opacity:1}
+.I-card video{filter:blur(1.4px) saturate(.92) contrast(1.06);transform:scale(1.03);background:var(--ink)}
+.I-card::before{content:"";position:absolute;inset:0;z-index:1;background:#0B7F7C;mix-blend-mode:color;opacity:.32;pointer-events:none}
+.I-card::after{content:"";position:absolute;inset:-50%;z-index:1;opacity:.11;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(4) infinite}
+@keyframes grain{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-2%)}}
+.I-card .ref{z-index:2;left:auto;right:16px;top:max(22px,env(safe-area-inset-top,0px))}
+.I-shade{z-index:2;background:linear-gradient(90deg,rgba(11,43,48,.9) 0,rgba(11,43,48,.62) 38%,rgba(11,43,48,.2) 72%,rgba(11,43,48,.4)),linear-gradient(0deg,rgba(11,43,48,.6) 0,rgba(11,43,48,0) 35%)}
+.I-copy h1{color:#fff}
+.I-copy h1 em{color:var(--mint)}
+.I-kick{color:var(--mint)}
+.I-sub{color:var(--on-ink)}
+.I-hint{color:var(--on-ink-2)}
+.I-hint i{border-color:var(--on-ink-2)}
+.I.s2 .I-logo circle{stroke:var(--mint)}
+.I.s2 .I-logo text{fill:#fff}
+.I.s2 .I-logo b{color:#fff}
+@media (max-width:700px){
+  .I-card{left:0;right:0;top:0}
+  .I-shade{background:linear-gradient(0deg,rgba(11,43,48,.96) 0,rgba(11,43,48,.82) 45%,rgba(11,43,48,.25) 75%,rgba(11,43,48,.5))}
+  .I-kick{display:block}
+}
 </style>
 <div class="I" id="intro" role="region" aria-label="Bienvenida a VALENTINO">
   <div class="I-stage"><div class="I-view" id="iView"><svg class="I-wall" id="iWall" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -323,7 +349,7 @@ p{margin:0}
     <p class="I-kick">Consultorio VALENTINO</p>
     <h1 class="words" id="iH"></h1>
     <p class="I-sub">Podología clínica e inyectables con receta, con atención cercana y cuidadosa.</p>
-    <div class="I-row"><button type="button" class="btn b-ink I-go" id="iGo">Ver los servicios <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+    <div class="I-row"><button type="button" class="btn b-mint I-go" id="iGo">Ver los servicios <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
     <p class="I-hint"><i aria-hidden="true">↔</i><span class="hm">Mueve el mouse o usa la rueda para girar el escritorio</span><span class="ht">Desliza el dedo para girar el escritorio</span></p></div>
   </div>
 </div>
@@ -541,7 +567,7 @@ p{margin:0}
   // lo hacen girar hacia un lado u otro; si nadie toca, sigue girando solo.
   const depth = (() => {
     const v = $('iVid'), card = $('iCard'), wall = $('iWall');
-    const tilt = (x, y) => { if (!intro.classList.contains('s2')) return; card.style.transform = `perspective(1200px) rotateY(${(x * 6).toFixed(2)}deg) rotateX(${(-y * 4).toFixed(2)}deg)`; wall.style.transform = `translate(${(-x * 14).toFixed(1)}px,${(-y * 8).toFixed(1)}px)`; };
+    const tilt = (x, y) => { if (!intro.classList.contains('s2')) return; card.querySelector('video').style.transform = `scale(1.06) translate(${(-x * 10).toFixed(1)}px,${(-y * 6).toFixed(1)}px)`; wall.style.transform = `translate(${(-x * 14).toFixed(1)}px,${(-y * 8).toFixed(1)}px)`; };
     let loaded = false, half = 0, p = 0, seeking = false, want = -1, drag = null, lastX = null, idleT = 0;
     const load = () => {
       if (loaded) return; loaded = true;
@@ -577,7 +603,7 @@ p{margin:0}
       if (lastX !== null) nudge((e.clientX - lastX) / intro.clientWidth * .6);
       lastX = e.clientX;
     });
-    intro.addEventListener('pointerleave', () => { lastX = null; card.style.transform = ''; wall.style.transform = ''; });
+    intro.addEventListener('pointerleave', () => { lastX = null; card.querySelector('video').style.transform = ''; });
     intro.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = e.clientX; intro.classList.add('drag'); });
     const up = () => { drag = null; intro.classList.remove('drag'); };
     intro.addEventListener('pointerup', up); intro.addEventListener('pointercancel', up);
@@ -587,7 +613,7 @@ p{margin:0}
       run(){
         load();
         const bg = $('iBg');
-        if (!bg.src && innerWidth >= 700) { bg.src = 's/fondo.' + (bg.canPlayType('video/mp4; codecs="avc1.4D401F"') ? 'mp4' : 'webm'); bg.addEventListener('playing', () => bg.classList.add('on'), { once: true }); }
+        if (false) { bg.src = 's/fondo.' + (bg.canPlayType('video/mp4; codecs="avc1.4D401F"') ? 'mp4' : 'webm'); bg.addEventListener('playing', () => bg.classList.add('on'), { once: true }); }
         if (!reduce) { v.play().catch(() => {}); bg.play().catch(() => {}); }
       },
       stop(){ v.pause(); $('iBg').pause(); clearTimeout(idleT); }
@@ -597,4 +623,4 @@ p{margin:0}
   optC('inicio');
   startIntro();
 })();
-</script></html>
+</script>
