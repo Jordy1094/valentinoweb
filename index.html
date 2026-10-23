@@ -301,7 +301,7 @@ p{margin:0}
 
 /* Portada: el video del consultorio a pantalla completa, en bucle y sin sonido.
    Encima solo el logo, el título y el botón, con un velo oscuro suave a la izquierda para que se lea. */
-.I{cursor:auto;touch-action:auto}
+.I{cursor:grab;touch-action:none}
 .I-wall,.I-bg,.I-bgveil,.I-view{display:none}
 .I-stage{background:var(--ink)}
 .I-card{position:absolute;inset:0;width:auto;height:auto;margin:0;aspect-ratio:auto;border-radius:0;box-shadow:none;background:var(--ink);transform:none!important;opacity:0;transition:opacity 1.4s .3s}
@@ -313,7 +313,8 @@ p{margin:0}
 .I-copy h1 em{color:var(--mint)}
 .I-kick{color:var(--mint)}
 .I-sub{color:#fff;opacity:.92}
-.I-hint{display:none!important}
+.I-hint{color:#fff;opacity:.85}
+.I-hint i{border-color:rgba(255,255,255,.7)}
 .I.s2 .I-logo circle{stroke:var(--mint)}
 .I.s2 .I-logo text{fill:#fff}
 .I.s2 .I-logo b{color:#fff}
@@ -349,7 +350,7 @@ p{margin:0}
     <h1 class="words" id="iH"></h1>
     <p class="I-sub">Podología clínica e inyectables con receta, con atención cercana y cuidadosa.</p>
     <div class="I-row"><button type="button" class="btn b-mint I-go" id="iGo">Ver los servicios <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
-    <p class="I-hint"><i aria-hidden="true">↔</i><span class="hm">Mueve el mouse o usa la rueda para girar el escritorio</span><span class="ht">Desliza el dedo para girar el escritorio</span></p></div>
+    <p class="I-hint"><i aria-hidden="true">↔</i><span class="hm">Usa la rueda del mouse o arrastra para girar el escritorio</span><span class="ht">Desliza el dedo para girar el escritorio</span></p></div>
   </div>
 </div>
 <div id="app"></div>
@@ -562,18 +563,50 @@ p{margin:0}
   }
   $('iGo').onclick = leaveIntro;
 
-  // Video de fondo: versión liviana en celular; mp4 si el navegador lo admite, si no webm.
+  // Giro de 360°: el video empieza y termina en la misma vista, así que su tiempo funciona como un ángulo.
+  // La rueda del mouse o el arrastre del dedo mueven el giro (con inercia); si nadie toca, gira despacio solo.
   const depth = (() => {
     const v = $('iVid');
-    let loaded = false;
+    let loaded = false, dur = 0, cur = 0, target = 0, vel = 0, seeking = false, raf = 0, last = 0, touched = 0, drag = null, seekAt = 0;
+    const wrap = t => ((t % dur) + dur) % dur;
     const load = () => {
       if (loaded) return; loaded = true;
       const ext = v.canPlayType('video/mp4; codecs="avc1.4D401F"') ? 'mp4' : 'webm';
-      v.src = (Math.min(screen.width || innerWidth, innerWidth) < 700 ? 's/portada-cel.' : 's/portada.') + ext;
+      const src = (Math.min(screen.width || innerWidth, innerWidth) < 700 ? 's/portada-cel.' : 's/portada.') + ext;
+      v.removeAttribute('autoplay'); v.loop = false; v.pause();
+      v.addEventListener('loadedmetadata', () => { dur = v.duration; }, { once: true });
+      // Se descarga completo antes de girar, para que cada cuadro esté listo al instante
+      fetch(src).then(r => r.ok ? r.blob() : Promise.reject()).then(bl => { v.src = URL.createObjectURL(bl); }).catch(() => { v.src = src; });
     };
+    v.addEventListener('loadedmetadata', () => { dur = v.duration; v.pause(); });
+    v.addEventListener('seeked', () => { seeking = false; });
+    const tick = now => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+      if (!dur) return;
+      if (!drag) { target += vel * dt; vel *= Math.pow(.04, dt); }
+      if (!drag && now - touched > 1800 && !reduce) target += dt * .35;
+      const d = target - cur;
+      cur += d * Math.min(1, dt * 9);
+      if (seeking && now - seekAt > 400) seeking = false;
+      if (!seeking && Math.abs(wrap(cur) - v.currentTime) > .02) { seeking = true; seekAt = now; v.currentTime = wrap(cur); }
+    };
+    const push = (dt, fling) => { touched = performance.now(); if (fling) vel += dt * 14; else target += dt; };
+    intro.addEventListener('wheel', e => { e.preventDefault(); push((Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * .0045); }, { passive: false });
+    intro.addEventListener('pointerdown', e => { if (e.target.closest('button,a')) return; drag = { x: e.clientX, y: e.clientY }; intro.classList.add('drag'); touched = performance.now(); vel = 0; });
+    intro.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY };
+      const k = (dur || 5) * 1.3 / Math.max(320, intro.clientWidth);
+      push(-(Math.abs(dx) >= Math.abs(dy) ? dx : dy) * k);
+      vel = vel * .6 - (Math.abs(dx) >= Math.abs(dy) ? dx : dy) * k * 24;
+    });
+    const up = () => { if (!drag) return; drag = null; intro.classList.remove('drag'); touched = performance.now(); };
+    intro.addEventListener('pointerup', up); intro.addEventListener('pointercancel', up);
+    addEventListener('keydown', e => { if (intro.hidden) return; if (e.key === 'ArrowRight') push(.4); if (e.key === 'ArrowLeft') push(-.4); });
     return {
-      run(){ load(); if (!reduce) v.play().catch(() => {}); },
-      stop(){ v.pause(); }
+      run(){ load(); cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(tick); },
+      stop(){ cancelAnimationFrame(raf); v.pause(); }
     };
   })();
   $('iH').innerHTML = words('Tus pies, estudiados') + ' <em>' + words('al detalle.') + '</em>';
