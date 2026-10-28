@@ -487,7 +487,7 @@ p{margin:0}
 @media (max-width:420px){.C-world .W-ctl .see{letter-spacing:.12em;padding:0 16px;font-size:12.5px}.C-world .W-card .tag{letter-spacing:.1em;font-size:11px;padding:6px 10px 6px 8px}}
 @media (max-width:699px) and (max-height:700px),(max-height:500px){.C-world .W-card .tag{letter-spacing:.08em;font-size:10.5px;padding:5px 9px 5px 7px;gap:6px}.C-world .W-info h2{font-size:24px;max-width:none}.C-world .W-info small{font-size:11.5px}.C-world .W-ctl{margin-top:4px}.C-world .W-ctl button{width:42px;height:42px}.C-world .W-ctl .see{width:auto;min-height:42px}.C-world .W-count{display:none}.C-world .W-hint{top:12px}}
 .W-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.W[data-d="astro"] .W-dome,.W[data-d="pisada"] .W-dome,.W[data-d="marmol"] .W-dome,.W[data-d="agua"] .W-dome{visibility:hidden;animation:none}
+.W[data-d="astro"] .W-dome,.W[data-d="pisada"] .W-dome,.W[data-d="marmol"] .W-dome,.W[data-d="agua"] .W-dome,.W[data-d="pedestal"] .W-dome,.W[data-d="liquido"] .W-dome,.W[data-d="agua3d"] .W-dome{visibility:hidden;animation:none}
 /* Ficha del servicio: misma paleta oscura y dorada */
 .sheet-back{background:rgba(2,15,13,.62)}
 .sheet-panel.dk{background:linear-gradient(180deg,#0A3530 0,#041A17 46%);color:#fff;font-family:'Jost',var(--body);box-shadow:-1px 0 0 rgba(231,207,147,.35)}
@@ -1019,6 +1019,265 @@ p{margin:0}
       };
     };
   })();
+  /* ---- Efectos con la tarjeta gráfica (WebGL), sin librerías ----
+     pedestal: mármol verde pulido con filo de latón; refleja de verdad las fotos que giran encima
+     liquido: oro líquido con física de fluidos; el giro y el dedo lo revuelven */
+  const FX3D = (() => {
+    const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+    const NOISE = `
+      float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+      float fbm(vec2 p){float s=0.,a=.5;for(int k=0;k<5;k++){s+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}`;
+    function prog(gl, fs){
+      const mk = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+      const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, 'precision highp float;varying vec2 v;' + fs)); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      const u = {}; const k = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < k; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
+      return { p, u };
+    }
+    function quad(gl){ const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); }
+
+    // ===== Pedestal de mármol pulido =====
+    const PED = NOISE + `
+      uniform vec2 res;uniform float top,R,rot,t,dpr,base;uniform sampler2D refl;uniform vec2 rsz;
+      vec3 marble(vec2 q){
+        float w=fbm(q*1.6);float band=abs(sin(q.x*2.2+q.y*3.1+w*6.));
+        vec3 c=mix(vec3(.012,.085,.072),vec3(.05,.20,.17),fbm(q*.9+3.));
+        c=mix(c,vec3(.16,.36,.31),pow(1.-band,18.)*.6);
+        vec2 wq=q*2.4+11.+vec2(fbm(q*3.1),fbm(q*3.1+5.))*.9;float r=1.-abs(fbm(wq)*2.-1.);c=mix(c,vec3(.93,.80,.52),smoothstep(.986,.998,r)*.85);c=mix(c,vec3(.7,.58,.34),smoothstep(.95,.985,r)*.12);
+        return c;}
+      vec4 rf(vec2 uv,float b){vec4 s=vec4(0.);for(int i=-3;i<=3;i++){for(int j=-1;j<=1;j++){s+=texture2D(refl,uv+vec2(float(i),float(j)*1.5)*b/rsz);}}return s/21.;}
+      void main(){
+        vec2 px=vec2(v.x,1.-v.y)*res/dpr;vec2 c=vec2(res.x/dpr*.5,top+R);
+        vec2 d=px-c;float r=length(d);float edge=R-r;
+        if(edge<-2.){gl_FragColor=vec4(0.);return;}
+        float a=atan(d.x,-d.y);
+        // coordenadas del disco: ángulo (gira con las fotos) y profundidad
+        vec2 q=vec2((a+rot)*R/260.,(R-r)/260.);
+        vec3 col=marble(q);
+        float y=px.y-top;
+        // reflejo de las fotos: espejo respecto del borde, más borroso y tenue con la distancia
+        float dist=max(y,0.);vec2 m=vec2(px.x,base-dist*1.08);
+        vec4 s=rf(m/rsz*vec2(1.,1.)*vec2(rsz.x/(res.x/dpr),rsz.y/top),1.+dist*.035);
+        float fres=.8*exp(-dist/(150.+R*.05));
+        col=mix(col,s.rgb*.92,s.a*fres);
+        // luces de estudio reflejadas en el pulido
+        float sweep=exp(-pow((px.x-c.x)/(res.x/dpr*.42),2.))*exp(-dist/26.)*.35;
+        float strip=smoothstep(.0,.6,sin((px.x/(res.x/dpr))*3.14159))*exp(-pow((dist-34.)/10.,2.))*.08;
+        col+=vec3(1.,.95,.82)*(sweep+strip);
+        // filo de latón biselado con brillo que corre al girar
+        float bw=7.+R*.004;
+        if(edge<bw){float k=clamp(edge/bw,0.,1.);
+          vec3 br=mix(vec3(.55,.40,.16),vec3(.97,.88,.62),pow(sin(k*3.14159),.6));
+          br*=.85+.25*sin(a*90.+rot*30.)*.5+.5*exp(-pow((a+sin(t*.0003)*.4)/.18,2.));
+          col=mix(col,br,smoothstep(0.,1.,min(edge+2.,1.)));}
+        // sombra de contacto bajo el filo
+        col*=1.-.35*exp(-(edge-bw)/14.)*step(bw,edge);
+        // velo detrás del texto
+        vec2 tc=(px-vec2(c.x,res.y/dpr-105.))/vec2(min(res.x/dpr*.6,380.),130.);col*=1.-.55*exp(-dot(tc,tc)*1.4);
+        float alpha=smoothstep(-2.,0.,edge);
+        gl_FragColor=vec4(col*alpha,alpha);}`;
+
+    // ===== Oro líquido (fluido estable, Stam) =====
+    const SIM = {
+      adv: 'uniform sampler2D vel,src;uniform vec2 tx;uniform float dt,dis;void main(){vec2 c=v-dt*texture2D(vel,v).xy*tx;gl_FragColor=dis*texture2D(src,c);}',
+      div: 'uniform sampler2D vel;uniform vec2 tx;void main(){float L=texture2D(vel,v-vec2(tx.x,0)).x,R=texture2D(vel,v+vec2(tx.x,0)).x,B=texture2D(vel,v-vec2(0,tx.y)).y,T=texture2D(vel,v+vec2(0,tx.y)).y;gl_FragColor=vec4(.5*(R-L+T-B),0,0,1);}',
+      prs: 'uniform sampler2D pr,dv;uniform vec2 tx;void main(){float L=texture2D(pr,v-vec2(tx.x,0)).x,R=texture2D(pr,v+vec2(tx.x,0)).x,B=texture2D(pr,v-vec2(0,tx.y)).x,T=texture2D(pr,v+vec2(0,tx.y)).x;gl_FragColor=vec4((L+R+B+T-texture2D(dv,v).x)*.25,0,0,1);}',
+      grd: 'uniform sampler2D pr,vel;uniform vec2 tx;void main(){float L=texture2D(pr,v-vec2(tx.x,0)).x,R=texture2D(pr,v+vec2(tx.x,0)).x,B=texture2D(pr,v-vec2(0,tx.y)).x,T=texture2D(pr,v+vec2(0,tx.y)).x;vec2 u=texture2D(vel,v).xy-.5*vec2(R-L,T-B);gl_FragColor=vec4(u,0,1);}',
+      crl: 'uniform sampler2D vel;uniform vec2 tx;void main(){float L=texture2D(vel,v-vec2(tx.x,0)).y,R=texture2D(vel,v+vec2(tx.x,0)).y,B=texture2D(vel,v-vec2(0,tx.y)).x,T=texture2D(vel,v+vec2(0,tx.y)).x;gl_FragColor=vec4(.5*(R-L-T+B),0,0,1);}',
+      vor: 'uniform sampler2D vel,cu;uniform vec2 tx;uniform float dt,k;void main(){float L=texture2D(cu,v-vec2(tx.x,0)).x,R=texture2D(cu,v+vec2(tx.x,0)).x,B=texture2D(cu,v-vec2(0,tx.y)).x,T=texture2D(cu,v+vec2(0,tx.y)).x,C=texture2D(cu,v).x;vec2 f=.5*vec2(abs(T)-abs(B),abs(R)-abs(L));f/=length(f)+1e-4;f*=k*C;f.y*=-1.;gl_FragColor=vec4(texture2D(vel,v).xy+f*dt,0,1);}',
+      spl: 'uniform sampler2D src;uniform vec2 pt;uniform vec3 col;uniform float rad,asp;void main(){vec2 d=v-pt;d.x*=asp;gl_FragColor=vec4(texture2D(src,v).xyz+col*exp(-dot(d,d)/rad),1);}',
+      shw: NOISE + `uniform sampler2D dye;uniform vec2 res,tx;uniform float top,R,dpr,t;void main(){
+        vec2 px=vec2(v.x,1.-v.y)*res/dpr;vec2 c=vec2(res.x/dpr*.5,top+R);float edge=R-length(px-c);
+        if(edge<-2.){gl_FragColor=vec4(0.);return;}
+        vec3 dy=texture2D(dye,v).rgb;vec2 o=tx*2.5;float L=length(texture2D(dye,v-vec2(o.x,0)).rgb),Rr=length(texture2D(dye,v+vec2(o.x,0)).rgb),B=length(texture2D(dye,v-vec2(0,o.y)).rgb),T=length(texture2D(dye,v+vec2(0,o.y)).rgb);
+        vec3 nr=normalize(vec3(L-Rr,B-T,.12));vec3 l=normalize(vec3(-.3,.6,.75));float dif=max(dot(nr,l),0.),spec=pow(max(dot(reflect(-l,nr),vec3(0,0,1)),0.),24.);
+        float amt=clamp(length(dy),0.,1.);
+        vec3 base=mix(vec3(.02,.12,.10),vec3(.05,.22,.19),fbm(px/220.+t*.00002));
+        vec3 gold=mix(vec3(.45,.32,.10),vec3(.98,.86,.55),dif);
+        vec3 col=mix(base,gold,smoothstep(.04,.6,amt))+vec3(1.,.95,.8)*spec*smoothstep(.05,.4,amt)*.9;
+        col+=vec3(.95,.85,.6)*exp(-edge/3.)*.55;
+        vec2 tc=(px-vec2(c.x,res.y/dpr-105.))/vec2(min(res.x/dpr*.6,380.),130.);col*=1.-.72*exp(-dot(tc,tc)*1.4);
+        float a=smoothstep(-2.,0.,edge);gl_FragColor=vec4(col*a,a);}`
+    };
+
+    // ===== Agua de spa: ondas con física real (ecuación de onda), cáusticas en el fondo y reflejo de las fotos =====
+    const WAV = {
+      upd: 'uniform sampler2D s;uniform vec2 tx;void main(){vec4 c=texture2D(s,v);float a=(texture2D(s,v-vec2(tx.x,0)).r+texture2D(s,v+vec2(tx.x,0)).r+texture2D(s,v-vec2(0,tx.y)).r+texture2D(s,v+vec2(0,tx.y)).r)*.25;c.g+=(a-c.r)*2.;c.g*=.988;c.r+=c.g;c.r*=.999;gl_FragColor=c;}',
+      drp: 'uniform sampler2D s;uniform vec2 pt;uniform float rad,amp,asp;void main(){vec4 c=texture2D(s,v);vec2 d=v-pt;d.x*=asp;float k=max(0.,1.-length(d)/rad);k=.5-cos(k*3.14159)*.5;c.r+=k*amp;gl_FragColor=c;}',
+      shw: NOISE + `uniform sampler2D hf,refl;uniform vec2 res,tx,rsz;uniform float top,R,dpr,t,base,rot;
+        float caus(vec2 p,float tt){vec2 i=p;float c=1.;for(int n=0;n<4;n++){float q=tt*(1.-3.5/float(n+1));i=p+vec2(cos(q-i.x)+sin(q+i.y),sin(q-i.y)+cos(q+i.x));c+=1./length(vec2(p.x/(sin(i.x+q)/.005),p.y/(cos(i.y+q)/.005)));}c/=4.;c=1.17-pow(c,1.4);return pow(abs(c),8.);}
+        void main(){
+          vec2 px=vec2(v.x,1.-v.y)*res/dpr;vec2 c=vec2(res.x/dpr*.5,top+R);vec2 d=px-c;float edge=R-length(d);
+          if(edge<-2.){gl_FragColor=vec4(0.);return;}
+          float L=texture2D(hf,v-vec2(tx.x,0)).r,Rr=texture2D(hf,v+vec2(tx.x,0)).r,B=texture2D(hf,v-vec2(0,tx.y)).r,T=texture2D(hf,v+vec2(0,tx.y)).r;
+          vec3 nr=normalize(vec3(L-Rr,T-B,.18));
+          float y=px.y-top,dist=max(y,0.);
+          // fondo de la piscina visto a través del agua (refractado)
+          vec2 fp=px+nr.xy*38.;float a=atan(d.x,-d.y);
+          vec3 deep=mix(vec3(.03,.20,.18),vec3(.015,.08,.075),smoothstep(0.,R*.5,dist));
+          float tile=fbm(vec2((a+rot)*R/120.,(R-length(fp-c))/120.)*1.3);deep*=.85+.3*tile;
+          float cs=caus(mod(fp/150.,6.2832)*1.-250.+rot*.6,t*.00045+23.);
+          deep+=vec3(.55,.85,.72)*cs*.32*(1.-smoothstep(0.,R*.6,dist)*.6);
+          // superficie: reflejo de las fotos, movido por las ondas
+          vec2 m=vec2(px.x,base-dist*1.04)+nr.xy*vec2(70.,50.);
+          vec4 s=vec4(0.);for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)s+=texture2D(refl,(m+vec2(float(i),float(j))*1.5)/vec2(res.x/dpr,top));s/=9.;
+          float fres=.78*exp(-dist/(170.+R*.06));
+          vec3 col=mix(deep,s.rgb*vec3(.9,.97,.95),s.a*fres);
+          // destellos del sol en las crestas
+          vec3 l=normalize(vec3(-.25,.55,.8));float sp=pow(max(dot(reflect(-l,nr),vec3(0,0,1)),0.),70.);
+          col+=vec3(1.,.93,.75)*sp*1.3;
+          // borde de piedra clara con filo dorado
+          float bw=6.+R*.003;if(edge<bw){float k=clamp(edge/bw,0.,1.);col=mix(col,mix(vec3(.62,.50,.28),vec3(.98,.9,.68),pow(sin(k*3.14159),.7)),smoothstep(0.,1.,min(edge+2.,1.)));}
+          col*=1.-.3*exp(-(edge-bw)/12.)*step(bw,edge);
+          vec2 tc=(px-vec2(c.x,res.y/dpr-105.))/vec2(min(res.x/dpr*.6,380.),130.);col*=1.-.6*exp(-dot(tc,tc)*1.4);
+          float al=smoothstep(-2.,0.,edge);gl_FragColor=vec4(col*al,al);}`
+    };
+    return function make(el, kind){
+      const cv = document.createElement('canvas'); cv.className = 'W-fx'; cv.setAttribute('aria-hidden', 'true');
+      const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: false });
+      if (!gl) return null;
+      el.insertBefore(cv, el.firstChild);
+      const dome = el.querySelector('.W-dome');
+      let W = 0, H = 0, dpr = 1, R = 0, top = 0, ok = true;
+      quad(gl);
+      const draw4 = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      // copia las fotos tal como están ahora en pantalla (para reflejarlas); devuelve la base de la foto del centro
+      const snap = (rc, rx, RS, cards) => {
+        rx.setTransform(1, 0, 0, 1, 0, 0); rx.clearRect(0, 0, rc.width, rc.height); rx.scale(RS, RS);
+        const er = el.getBoundingClientRect(); let base = top;
+        cards.forEach(c => { const op = +c.style.opacity; if (!op) return; const img = c.firstElementChild; if (!img.complete || !img.naturalWidth) return;
+          const r = c.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(c).transform), w = c.offsetWidth, h = c.offsetHeight;
+          rx.save(); rx.globalAlpha = op; rx.translate(r.left - er.left + r.width / 2, r.top - er.top + r.height / 2); rx.transform(m.a, m.b, m.c, m.d, 0, 0);
+          rx.beginPath(); rx.roundRect ? rx.roundRect(-w / 2, -h / 2, w, h, [w / 2, w / 2, 20, 20]) : rx.rect(-w / 2, -h / 2, w, h); rx.clip();
+          const ir = img.naturalWidth / img.naturalHeight, cr = w / h; let sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0; if (ir > cr) { sw = sh * cr; sx = (img.naturalWidth - sw) / 2; } else { sh = sw / cr; sy = (img.naturalHeight - sh) / 2; }
+          rx.drawImage(img, sx, sy, sw, sh, -w / 2, -h / 2, w, h); rx.restore(); if (c.classList.contains('on')) base = r.bottom - er.top + 4; });
+        return base;
+      };
+      if (kind === 'pedestal') {
+        let P; try { P = prog(gl, PED); } catch (e) { console.warn(e); el.removeChild(cv); return null; }
+        const rc = document.createElement('canvas'), rx = rc.getContext('2d'), tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR)); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+        const RS = .5; let bad = false;
+        return {
+          size(){ dpr = Math.min(devicePixelRatio || 1, el.clientWidth > 1400 ? 1.5 : 2); W = el.clientWidth; H = el.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); R = dome.offsetWidth / 2; top = dome.offsetTop; rc.width = Math.max(2, Math.round(W * RS)); rc.height = Math.max(2, Math.round(top * RS)); },
+          draw(pos, t, n, act, cards){
+            if (!W) return;
+            const base = snap(rc, rx, RS, cards);
+            gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); if (!bad) try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, rc); } catch (e) { bad = true; }
+            gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(P.p);
+            gl.uniform2f(P.u.res, cv.width, cv.height); gl.uniform1f(P.u.top, top); gl.uniform1f(P.u.R, R); gl.uniform1f(P.u.rot, pos * Math.PI / 20); gl.uniform1f(P.u.t, t); gl.uniform1f(P.u.dpr, dpr);
+            gl.uniform2f(P.u.rsz, rc.width, rc.height); gl.uniform1f(P.u.base, Math.min(top - 2, base)); gl.uniform1i(P.u.refl, 0);
+            gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); draw4();
+          }
+        };
+      }
+
+      if (kind === 'agua') {
+        const ext = gl.getExtension('OES_texture_half_float'); gl.getExtension('OES_texture_half_float_linear');
+        if (!ext) { el.removeChild(cv); return null; }
+        let A = {}; try { for (const k in WAV) A[k] = prog(gl, WAV[k]); } catch (e) { console.warn(e); el.removeChild(cv); return null; }
+        const rc = document.createElement('canvas'), rx = rc.getContext('2d'), tex = gl.createTexture(), RS = .5; let bad = false;
+        gl.bindTexture(gl.TEXTURE_2D, tex); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR)); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+        const mk = (w, h) => { const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR)); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, ext.HALF_FLOAT_OES, null); const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0);
+          if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) ok = false; return { tx, fb }; };
+        let a, b, sw = 0, sh = 0, lastPos = null, ptr = null, nextDrop = 0;
+        const use = (k, unit, tx) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tx); gl.uniform1i(k, unit); };
+        const pass = (P) => { gl.bindFramebuffer(gl.FRAMEBUFFER, b.fb); gl.viewport(0, 0, sw, sh); use(P.u.s, 0, a.tx); draw4(); const x = a; a = b; b = x; };
+        const drop = (x, y, rpx, amp) => { const P = A.drp; gl.useProgram(P.p); gl.uniform2f(P.u.pt, x / W, 1 - y / H); gl.uniform1f(P.u.rad, rpx / H); gl.uniform1f(P.u.amp, amp); gl.uniform1f(P.u.asp, W / H); pass(P); };
+        el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; (ptr = ptr || []).push([x, y]); });
+        el.addEventListener('pointerdown', e => { const r = el.getBoundingClientRect(); ptr = [[e.clientX - r.left, e.clientY - r.top, 1]]; });
+        return {
+          size(){
+            dpr = Math.min(devicePixelRatio || 1, el.clientWidth > 1400 ? 1.5 : 2); W = el.clientWidth; H = el.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); R = dome.offsetWidth / 2; top = dome.offsetTop;
+            rc.width = Math.max(2, Math.round(W * RS)); rc.height = Math.max(2, Math.round(top * RS));
+            const sc = W < 700 ? 200 : 280; if (W > H) { sw = sc; sh = Math.max(64, Math.round(sc * H / W)); } else { sh = sc; sw = Math.max(64, Math.round(sc * W / H)); }
+            a = mk(sw, sh); b = mk(sw, sh);
+          },
+          draw(pos, t, n, act, cards){
+            if (!W || !ok) return;
+            const base = snap(rc, rx, RS, cards);
+            const dp = lastPos === null ? 0 : pos - lastPos; lastPos = pos;
+            const px = Math.max(1, W / sw);
+            // el giro deja una estela de ondas a lo largo del borde, como un dedo que roza el agua
+            if (Math.abs(dp) > .002) { const ang = Math.max(-.6, Math.min(.6, -dp * 40)) + (Math.random() - .5) * .3, rr = R - 24 - Math.random() * 20;
+              drop(W / 2 + Math.sin(ang) * rr, top + R - Math.cos(ang) * rr, 7 * px, Math.min(.5, Math.abs(dp) * 8)); }
+            // gotas que caen de vez en cuando, y el dedo o el ratón sobre el agua
+            if (t > nextDrop) { nextDrop = t + 900 + Math.random() * 1600; const ang = (Math.random() - .5) * Math.min(1.1, W / R * .45), rr = R * (.92 - Math.random() * .2); drop(W / 2 + Math.sin(ang) * rr * .9, top + 30 + Math.random() * (H - top - 60), 5 * px, .35); }
+            if (ptr) { for (const [x, y, dn] of ptr) if (y > top + 8) drop(x, y, (dn ? 9 : 5) * px, dn ? .6 : .12); ptr = null; }
+            gl.useProgram(A.upd.p); gl.uniform2f(A.upd.u.tx, 1 / sw, 1 / sh); pass(A.upd); gl.useProgram(A.upd.p); pass(A.upd);
+            gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); if (!bad) try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, rc); } catch (e) { bad = true; }
+            const P = A.shw; gl.useProgram(P.p); use(P.u.hf, 0, a.tx); gl.uniform1i(P.u.refl, 1);
+            gl.uniform2f(P.u.res, cv.width, cv.height); gl.uniform2f(P.u.tx, 1 / sw, 1 / sh); gl.uniform2f(P.u.rsz, rc.width, rc.height);
+            gl.uniform1f(P.u.top, top); gl.uniform1f(P.u.R, R); gl.uniform1f(P.u.dpr, dpr); gl.uniform1f(P.u.t, t); gl.uniform1f(P.u.base, Math.min(top - 2, base)); gl.uniform1f(P.u.rot, pos * Math.PI / 20);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); draw4();
+          }
+        };
+      }
+
+      // ---- líquido ----
+      const ext = gl.getExtension('OES_texture_half_float'), lin = gl.getExtension('OES_texture_half_float_linear');
+      if (!ext) { el.removeChild(cv); return null; }
+      const HF = ext.HALF_FLOAT_OES, filt = lin ? gl.LINEAR : gl.NEAREST;
+      let S = {}; try { for (const k in SIM) S[k] = prog(gl, SIM[k]); } catch (e) { console.warn(e); el.removeChild(cv); return null; }
+      const fbo = (w, h) => { const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, HF, null); const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0);
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) ok = false; return { tx, fb, w, h }; };
+      const dbl = (w, h) => { let a = fbo(w, h), b = fbo(w, h); return { get r(){ return a; }, get w(){ return b; }, swap(){ const x = a; a = b; b = x; }, W: w, H: h }; };
+      let vel, dye, dv, cu, pr, simW = 0, simH = 0, lastPos = null, lastT = 0, ptr = null, seeded = false;
+      const bind = (u, k, tx) => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, tx); gl.uniform1i(u, k); };
+      const run = (p, target, w, h) => { gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.fb : null); gl.viewport(0, 0, w, h); draw4(); };
+      const splat = (x, y, dx, dy, col, rad) => {
+        const asp = simW / simH;
+        gl.useProgram(S.spl.p); gl.uniform1f(S.spl.u.asp, asp); gl.uniform2f(S.spl.u.pt, x, y); gl.uniform1f(S.spl.u.rad, rad);
+        gl.uniform3f(S.spl.u.col, dx, dy, 0); bind(S.spl.u.src, 0, vel.r.tx); run(S.spl, vel.w, vel.W, vel.H); vel.swap();
+        gl.uniform3f(S.spl.u.col, col[0], col[1], col[2]); bind(S.spl.u.src, 0, dye.r.tx); run(S.spl, dye.w, dye.W, dye.H); dye.swap();
+      };
+      const toUV = (x, y) => [x / W, 1 - y / H];
+      el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (ptr) ptr.push([x, y]); else ptr = [[x, y]]; });
+      return {
+        size(){
+          dpr = Math.min(devicePixelRatio || 1, 1.5); W = el.clientWidth; H = el.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); R = dome.offsetWidth / 2; top = dome.offsetTop;
+          const sc = W < 700 ? 96 : 128; simW = Math.round(sc * W / Math.max(W, H) * (W > H ? 1 : 1)) || 64; simH = Math.round(sc * H / Math.max(W, H)) || 64;
+          if (W > H) { simW = sc; simH = Math.max(32, Math.round(sc * H / W)); } else { simH = sc; simW = Math.max(32, Math.round(sc * W / H)); }
+          const dw = simW * 3, dh = simH * 3;
+          if (vel && vel.W === simW && vel.H === simH) return;
+          vel = dbl(simW, simH); pr = dbl(simW, simH); dv = fbo(simW, simH); cu = fbo(simW, simH); dye = dbl(dw, dh); seeded = false;
+          if (!ok) console.warn('sin texturas flotantes');
+        },
+        draw(pos, t, n, act){
+          if (!W || !ok) return;
+          const dt = Math.min(.033, (t - (lastT || t)) / 1000) || .016; lastT = t;
+          const dp = lastPos === null ? 0 : pos - lastPos; lastPos = pos;
+          // el giro empuja el oro a lo largo del borde, en el sentido de las fotos
+          if (Math.abs(dp) > .0005) {
+            for (let k = -2; k <= 2; k++) { const ang = k * .18, x = W / 2 + Math.sin(ang) * R * .985, y = top + R - Math.cos(ang) * R * .985 + 18;
+              const [u, vv] = toUV(x, y), sp = -dp * 2600; splat(u, vv, sp * Math.cos(ang), sp * Math.sin(ang) * -1, [.55 * Math.min(1, Math.abs(dp) * 30 + .2), .42 * Math.min(1, Math.abs(dp) * 30 + .2), .16], .0016); }
+          }
+          // al aparecer, el oro ya está vertido sobre el mármol oscuro
+          if (!seeded) { seeded = true; for (let k = 0; k < 9; k++) { const ang = (k - 4) * .11, rr = R * (.96 - (k % 3) * .04), [u, vv] = toUV(W / 2 + Math.sin(ang) * rr, top + R - Math.cos(ang) * rr + 26); const q = Math.max(.45, Math.min(1, W / 1000)); splat(u, vv, -Math.sin(ang) * 120, -50, [.9 * q, .68 * q, .25 * q], .004 * q); } }
+          // dos fuentes que recorren el borde despacio y siempre vierten un hilo de oro
+          for (const sg of [1, -1]) { const ang = sg * (.35 + .25 * Math.sin(t * .00031 + sg)), x = W / 2 + Math.sin(ang) * R * .97, y = top + R - Math.cos(ang) * R * .97 + 10;
+            const [u, vv] = toUV(x, y), sp = 160 + 60 * Math.sin(t * .0007 * sg); const k = Math.min(1, W / 1100) ** 1.5; splat(u, vv, -sg * sp * Math.cos(ang), -sp * Math.abs(Math.sin(ang)) - 30, [.03 * k, .023 * k, .0085 * k], .0011); }
+          if (Math.random() < .025 * Math.min(1, W / 900)) { const [u, vv] = toUV(W / 2 + (Math.random() - .5) * 160, top + 40 + Math.random() * 60); splat(u, vv, (Math.random() - .5) * 200, -60 - Math.random() * 80, [.3, .23, .08], .0014); }
+          if (ptr && ptr.length > 1) { for (let i = 1; i < ptr.length; i++) { const [x0, y0] = ptr[i - 1], [x1, y1] = ptr[i]; if (y1 < top) continue; const [u, vv] = toUV(x1, y1); const k = Math.max(.35, Math.min(1, W / 1100)); splat(u, vv, (x1 - x0) * 14, -(y1 - y0) * 14, [.4 * k, .3 * k, .11 * k], .0018 * k); } ptr = [ptr[ptr.length - 1]]; }
+          const tx = [1 / simW, 1 / simH];
+          gl.disable(gl.BLEND);
+          gl.useProgram(S.crl.p); gl.uniform2f(S.crl.u.tx, ...tx); bind(S.crl.u.vel, 0, vel.r.tx); run(S.crl, cu, simW, simH);
+          gl.useProgram(S.vor.p); gl.uniform2f(S.vor.u.tx, ...tx); gl.uniform1f(S.vor.u.dt, dt); gl.uniform1f(S.vor.u.k, 7); bind(S.vor.u.vel, 0, vel.r.tx); bind(S.vor.u.cu, 1, cu.tx); run(S.vor, vel.w, simW, simH); vel.swap();
+          gl.useProgram(S.div.p); gl.uniform2f(S.div.u.tx, ...tx); bind(S.div.u.vel, 0, vel.r.tx); run(S.div, dv, simW, simH);
+          for (let i = 0; i < 14; i++) { gl.useProgram(S.prs.p); gl.uniform2f(S.prs.u.tx, ...tx); bind(S.prs.u.pr, 0, pr.r.tx); bind(S.prs.u.dv, 1, dv.tx); run(S.prs, pr.w, simW, simH); pr.swap(); }
+          gl.useProgram(S.grd.p); gl.uniform2f(S.grd.u.tx, ...tx); bind(S.grd.u.pr, 0, pr.r.tx); bind(S.grd.u.vel, 1, vel.r.tx); run(S.grd, vel.w, simW, simH); vel.swap();
+          gl.useProgram(S.adv.p); gl.uniform2f(S.adv.u.tx, ...tx); gl.uniform1f(S.adv.u.dt, dt); gl.uniform1f(S.adv.u.dis, .995); bind(S.adv.u.vel, 0, vel.r.tx); bind(S.adv.u.src, 1, vel.r.tx); run(S.adv, vel.w, simW, simH); vel.swap();
+          gl.uniform1f(S.adv.u.dis, Math.pow(.996, dt * 60)); bind(S.adv.u.vel, 0, vel.r.tx); bind(S.adv.u.src, 1, dye.r.tx); run(S.adv, dye.w, dye.W, dye.H); dye.swap();
+          gl.useProgram(S.shw.p); gl.uniform2f(S.shw.u.res, cv.width, cv.height); gl.uniform2f(S.shw.u.tx, 1 / dye.W, 1 / dye.H); gl.uniform1f(S.shw.u.top, top); gl.uniform1f(S.shw.u.R, R); gl.uniform1f(S.shw.u.dpr, dpr); gl.uniform1f(S.shw.u.t, t);
+          bind(S.shw.u.dye, 0, dye.r.tx); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); draw4();
+        }
+      };
+    };
+  })();
   function wheel(items, world){
     const n = items.length;
     const ringTxt = world === 'pod' ? 'PODOLOGÍA · CUIDADO · CONFIANZA · PIES SANOS · ' : 'INYECTABLES · CON RECETA · SEGURIDAD · BIENESTAR · ';
@@ -1032,7 +1291,7 @@ p{margin:0}
         <div class="W-ctl"><button type="button" data-d="-1" aria-label="Anterior">${back}</button><button type="button" class="see">Ver tratamiento</button><button type="button" data-d="1" aria-label="Siguiente">${arrow}</button></div>
         <span class="W-count"></span></div>
     </section>`).firstElementChild;
-    const fx = ['astro', 'pisada', 'marmol', 'agua'].includes(DOME_D) ? FX(el, DOME_D) : null;
+    const fx = ['pedestal', 'liquido', 'agua3d'].includes(DOME_D) ? (FX3D(el, DOME_D === 'agua3d' ? 'agua' : DOME_D) || FX(el, DOME_D === 'agua3d' ? 'agua' : 'marmol')) : ['astro', 'pisada', 'marmol', 'agua'].includes(DOME_D) ? FX(el, DOME_D) : null;
     const cards = [...el.querySelectorAll('.W-card')], txt = el.querySelector('.txt'), count = el.querySelector('.W-count'), ring = el.querySelector('.W-ring');
     let pos = 0, tgt = 0, act = -1, W = 0, H = 0, cw = 0, ch = 0, R = 0, gap = 0, last = performance.now(), idle = performance.now(), dragging = null, visible = true;
     const measure = () => {
@@ -1068,7 +1327,7 @@ p{margin:0}
       });
       ring.style.transform = `rotate(${(-pos * 9).toFixed(2)}deg)`; el.style.setProperty('--r', (pos * 9).toFixed(2));
       setActive(wrap(Math.round(pos), n));
-      fx && fx.draw(pos, t, n, act);
+      fx && fx.draw(pos, t, n, act, cards);
       requestAnimationFrame(frame);
     };
     const go = (d) => { tgt = Math.round(tgt) + d; idle = performance.now(); };
