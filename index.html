@@ -493,6 +493,23 @@ p{margin:0}
 .W-vbox::after{content:"";position:absolute;inset:0;background:radial-gradient(62% 58% at 50% 82%,rgba(4,26,23,.74),rgba(4,26,23,.25) 60%,rgba(4,26,23,0) 100%),linear-gradient(180deg,rgba(4,26,23,.35),rgba(4,26,23,0) 30%)}
 .W[data-d="video"] .W-dome::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(231,207,147,.9),inset 0 0 0 7px rgba(4,26,23,.4),inset 0 0 0 8px rgba(231,207,147,.32),inset 0 30px 60px -20px rgba(231,207,147,.18)}
 @media (max-width:699px){.W-vid{object-position:16% 62%}}
+/* Tres maneras de mostrar el video: 1 cine (video de fondo), 2 placa de vidrio, 3 escenario (texto arriba, agua abajo) */
+.W[data-d="video"][data-l="1"] .W-dome{display:none}
+.W[data-l="1"] .W-vbox{inset:0;-webkit-mask-image:none;mask-image:none}
+.W[data-l="1"] .W-vid{object-position:18% 62%}
+.W[data-l="1"] .W-vbox::after{background:linear-gradient(180deg,rgba(4,26,23,.9) 0%,rgba(4,26,23,.45) 20%,rgba(4,26,23,.25) 42%,rgba(4,26,23,.72) 66%,rgba(4,26,23,.95) 100%)}
+.W[data-d="video"][data-l="2"] .W-info{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:14px 26px 12px;background:rgba(4,26,23,.7);-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);border:1px solid rgba(231,207,147,.42);border-radius:22px;box-shadow:0 24px 60px -24px rgba(0,0,0,.8)}
+@media (min-width:700px){.W[data-d="video"][data-l="2"] .W-info h2{font-size:clamp(28px,2.8vw,40px);max-width:none;white-space:nowrap}.W[data-d="video"][data-l="2"] .W-info{bottom:18px}}
+.W[data-l="2"] .W-vid{object-position:26% 30%}
+.W[data-l="2"] .W-vbox::after{background:linear-gradient(180deg,rgba(4,26,23,.25),rgba(4,26,23,0) 40%)}
+.W[data-d="video"][data-l="3"] .W-hint{display:none}
+.W[data-d="video"][data-l="3"] .W-info{top:14px;bottom:auto}
+.W[data-d="video"][data-l="3"] .W-dome{top:66%}
+@media (max-width:699px){.W[data-d="video"][data-l="3"] .W-dome{top:77%}}
+.W[data-d="video"][data-l="2"] .W-dome{top:58%}
+@media (max-width:699px){.W[data-d="video"][data-l="2"] .W-dome{top:55%}}
+.W[data-l="3"] .W-vbox::after{background:linear-gradient(180deg,rgba(4,26,23,.3),rgba(4,26,23,0) 30%,rgba(4,26,23,0) 70%,rgba(4,26,23,.55))}
+.W[data-l="3"] .W-vid{object-position:24% 46%}
 .W-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .W[data-d="astro"] .W-dome,.W[data-d="pisada"] .W-dome,.W[data-d="marmol"] .W-dome,.W[data-d="agua"] .W-dome,.W[data-d="pedestal"] .W-dome,.W[data-d="liquido"] .W-dome,.W[data-d="agua3d"] .W-dome{visibility:hidden;animation:none}
 /* Ficha del servicio: misma paleta oscura y dorada */
@@ -811,7 +828,7 @@ p{margin:0}
   };
   const DOME_INJ = [['#8ED8C1', '#0B2B30'], ['#CDEEE2', '#0B2B30'], ['#3FB8A2', '#0B2B30'], ['#E6F2ED', '#0B2B30'], ['#A9E4D2', '#0B2B30']];
   const wrap = (v, n) => ((v % n) + n) % n;
-  const DOME_D = new URLSearchParams(location.search).get('d') || 'astro';
+  const DOME_D = new URLSearchParams(location.search).get('d') || 'astro', DOME_L = new URLSearchParams(location.search).get('l') || '2';
   /* ---- Lo que acompaña el giro, dibujado en canvas y movido por la rueda (todo con requestAnimationFrame) ----
      astro: astrolabio de latón grabado · pisada: mapa de presión topográfico · marmol: mármol verde con vetas de oro · agua: agua de spa con luz y ondas */
   const FX = (() => {
@@ -1290,7 +1307,7 @@ p{margin:0}
     const ringTxt = world === 'pod' ? 'PODOLOGÍA · CUIDADO · CONFIANZA · PIES SANOS · ' : 'INYECTABLES · CON RECETA · SEGURIDAD · BIENESTAR · ';
     const ticks = Array.from({ length: 40 }, (_, k) => `<line${k % 5 ? '' : ' class="big"'} x1="500" y1="${k % 5 ? 6 : 0}" x2="500" y2="${k % 5 ? 24 : 34}" transform="rotate(${k * 9} 500 500)"/>`).join('');
     const beads = Array.from({ length: 10 }, (_, k) => `<circle cx="500" cy="6" r="${k % 5 ? 4 : 7}" transform="rotate(${k * 36} 500 500)"/>`).join('');
-    const el = h(`<section class="W" data-d="${DOME_D}" aria-roledescription="carrusel" aria-label="Servicios de ${world === 'pod' ? 'podología' : 'inyectables'}">
+    const el = h(`<section class="W" data-d="${DOME_D}" data-l="${DOME_L}" aria-roledescription="carrusel" aria-label="Servicios de ${world === 'pod' ? 'podología' : 'inyectables'}">
       <div class="W-dome" aria-hidden="true"><i class="W-orb o1"></i><i class="W-orb o2"></i><span class="W-mark"></span><div class="W-ring"><svg viewBox="0 0 1000 1000"><g class="W-ticks">${ticks}</g><g class="W-beads">${beads}</g><defs><path id="wr-${world}" d="M500,500 m-474,0 a474,474 0 1,1 948,0 a474,474 0 1,1 -948,0"/></defs><text><textPath href="#wr-${world}">${ringTxt.repeat(2)}</textPath></text></svg></div></div>
       <p class="W-hint">Desliza para descubrir</p>
       ${items.map((s, i) => `<button type="button" class="W-card" data-i="${i}" aria-label="${esc(short(s.title))}"><img src="${s.img}" alt="" width="567" height="378" draggable="false"${i > 3 && i < n - 3 ? ' loading="lazy"' : ''}><span class="tag">Ver tratamiento</span></button>`).join('')}
@@ -1300,7 +1317,8 @@ p{margin:0}
     </section>`).firstElementChild;
     const fx = ['pedestal', 'liquido', 'agua3d'].includes(DOME_D) ? (FX3D(el, DOME_D === 'agua3d' ? 'agua' : DOME_D) || FX(el, DOME_D === 'agua3d' ? 'agua' : 'marmol')) : ['astro', 'pisada', 'marmol', 'agua'].includes(DOME_D) ? FX(el, DOME_D) : null;
     // video real de agua dentro del arco: corre más rápido mientras giran las fotos
-    const vbox = DOME_D === 'video' ? el.querySelector('.W-dome').appendChild(Object.assign(document.createElement('div'), { className: 'W-vbox' })) : null;
+    const vbox = DOME_D === 'video' ? Object.assign(document.createElement('div'), { className: 'W-vbox' }) : null;
+    if (vbox) DOME_L === '1' ? el.insertBefore(vbox, el.firstChild) : el.querySelector('.W-dome').appendChild(vbox);
     const vid = vbox ? vbox.appendChild(Object.assign(document.createElement('video'), { className: 'W-vid', src: document.createElement('video').canPlayType('video/webm; codecs="vp9"') ? 's/agua.webm' : 's/agua.mp4', muted: true, loop: true, playsInline: true, preload: 'auto' })) : null;
     if (vid) { vbox.setAttribute('aria-hidden', 'true'); vid.setAttribute('muted', ''); vid.play().catch(() => {}); }
     let vLast = 0;
@@ -1308,12 +1326,12 @@ p{margin:0}
     let pos = 0, tgt = 0, act = -1, W = 0, H = 0, cw = 0, ch = 0, R = 0, gap = 0, last = performance.now(), idle = performance.now(), dragging = null, visible = true;
     const measure = () => {
       W = el.clientWidth; H = el.clientHeight;
-      cw = Math.round(Math.min(W < 700 ? 230 : Math.max(200, H * .32), Math.max(170, W * (W < 700 ? .48 : .2)), H * .3));
+      cw = Math.round(Math.min(W < 700 ? 230 : Math.max(200, H * .32), Math.max(170, W * (W < 700 ? .48 : .2)), H * (DOME_D === 'video' && DOME_L === '3' ? .25 : .3)));
       ch = cw * 4 / 3; R = Math.max(680, W * .85); gap = W < 700 ? W * .43 : Math.min(cw * 1.32, W * .28);
       el.style.setProperty('--cw', cw + 'px');
       fx && fx.size();
       // el video ocupa solo la parte del arco que se ve en pantalla
-      if (vbox) { const d = vbox.parentNode, vh = Math.max(120, H - d.offsetTop), vw = Math.min(W, Math.max(vh * 2.6, 760)); Object.assign(vbox.style, { left: ((d.offsetWidth - vw) / 2) + 'px', width: vw + 'px', height: vh + 'px' }); }
+      if (vbox && DOME_L !== '1') { const d = vbox.parentNode, vh = Math.max(120, H - d.offsetTop), vw = DOME_L === '2' ? W : Math.min(W, Math.max(vh * 2.6, 760)); Object.assign(vbox.style, { left: ((d.offsetWidth - vw) / 2) + 'px', width: vw + 'px', height: vh + 'px' }); }
     };
     const setActive = (k) => {
       if (k === act) return; act = k; const s = items[k];
@@ -1328,7 +1346,7 @@ p{margin:0}
       const dt = Math.min(64, t - last); last = t;
       if (!dragging) pos += (tgt - pos) * (1 - Math.pow(1 - .09, dt / 16.7));
       if (!reduce && !dragging && visible && !document.hidden && t - idle > 4200) { tgt = Math.round(tgt) + 1; idle = t; }
-      const step = gap / R, cy = H * (W < 700 ? .33 : .31) + R;
+      const step = gap / R, cy = H * (DOME_D === 'video' && DOME_L === '3' ? (W < 700 ? .5 : .44) : (W < 700 ? .33 : .31)) + R;
       cards.forEach((c, i) => {
         let d = wrap(i - pos + n / 2, n) - n / 2; const ad = Math.abs(d);
         const a = d * step, x = W / 2 + R * Math.sin(a), y = cy - R * Math.cos(a);
