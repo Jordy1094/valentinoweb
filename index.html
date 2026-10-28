@@ -486,6 +486,9 @@ p{margin:0}
 .C-world .W-ctl .see{white-space:nowrap}
 @media (max-width:420px){.C-world .W-ctl .see{letter-spacing:.12em;padding:0 16px;font-size:12.5px}.C-world .W-card .tag{letter-spacing:.1em;font-size:11px;padding:6px 10px 6px 8px}}
 @media (max-width:699px) and (max-height:700px),(max-height:500px){.C-world .W-card .tag{letter-spacing:.08em;font-size:10.5px;padding:5px 9px 5px 7px;gap:6px}.C-world .W-info h2{font-size:24px;max-width:none}.C-world .W-info small{font-size:11.5px}.C-world .W-ctl{margin-top:4px}.C-world .W-ctl button{width:42px;height:42px}.C-world .W-ctl .see{width:auto;min-height:42px}.C-world .W-count{display:none}.C-world .W-hint{top:12px}}
+.W[data-d="video"] .W-dome{overflow:hidden;background:#041A17;box-shadow:inset 0 0 0 1.5px rgba(231,207,147,.85),0 -24px 70px -34px rgba(231,207,147,.45)}
+.W-vid{position:absolute;left:0;top:0;width:100%;height:42%;object-fit:cover;opacity:.9;pointer-events:none}
+.W[data-d="video"] .W-dome::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(38% 9% at 50% 16%,rgba(4,26,23,.62),rgba(4,26,23,0)),linear-gradient(180deg,rgba(4,26,23,0) 0%,rgba(4,26,23,.25) 14%,rgba(4,26,23,.85) 34%);box-shadow:inset 0 0 0 1.5px rgba(231,207,147,.85),inset 0 0 0 7px rgba(4,26,23,.35),inset 0 0 0 8px rgba(231,207,147,.3)}
 .W-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .W[data-d="astro"] .W-dome,.W[data-d="pisada"] .W-dome,.W[data-d="marmol"] .W-dome,.W[data-d="agua"] .W-dome,.W[data-d="pedestal"] .W-dome,.W[data-d="liquido"] .W-dome,.W[data-d="agua3d"] .W-dome{visibility:hidden;animation:none}
 /* Ficha del servicio: misma paleta oscura y dorada */
@@ -1292,6 +1295,10 @@ p{margin:0}
         <span class="W-count"></span></div>
     </section>`).firstElementChild;
     const fx = ['pedestal', 'liquido', 'agua3d'].includes(DOME_D) ? (FX3D(el, DOME_D === 'agua3d' ? 'agua' : DOME_D) || FX(el, DOME_D === 'agua3d' ? 'agua' : 'marmol')) : ['astro', 'pisada', 'marmol', 'agua'].includes(DOME_D) ? FX(el, DOME_D) : null;
+    // video real de agua dentro del arco: corre más rápido mientras giran las fotos
+    const vid = DOME_D === 'video' ? el.querySelector('.W-dome').appendChild(Object.assign(document.createElement('video'), { className: 'W-vid', src: 's/agua.mp4', muted: true, loop: true, playsInline: true, preload: 'auto' })) : null;
+    if (vid) { vid.setAttribute('aria-hidden', 'true'); vid.play().catch(() => {}); }
+    let vLast = 0;
     const cards = [...el.querySelectorAll('.W-card')], txt = el.querySelector('.txt'), count = el.querySelector('.W-count'), ring = el.querySelector('.W-ring');
     let pos = 0, tgt = 0, act = -1, W = 0, H = 0, cw = 0, ch = 0, R = 0, gap = 0, last = performance.now(), idle = performance.now(), dragging = null, visible = true;
     const measure = () => {
@@ -1328,6 +1335,7 @@ p{margin:0}
       ring.style.transform = `rotate(${(-pos * 9).toFixed(2)}deg)`; el.style.setProperty('--r', (pos * 9).toFixed(2));
       setActive(wrap(Math.round(pos), n));
       fx && fx.draw(pos, t, n, act, cards);
+      if (vid) { const sp = Math.min(3, Math.abs(pos - vLast) * 60); vLast = pos; vid.playbackRate += ((1 + sp) - vid.playbackRate) * .08; if (vid.paused && !document.hidden) vid.play().catch(() => {}); }
       requestAnimationFrame(frame);
     };
     const go = (d) => { tgt = Math.round(tgt) + d; idle = performance.now(); };
