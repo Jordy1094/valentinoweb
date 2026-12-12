@@ -2,7 +2,7 @@
 window.R3 = (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const SV = (typeof S !== 'undefined' ? S : []).filter(x => x.img && x.id !== 'casa');
-  const HOL = {'2026-12-08': 'Inmaculada Concepción', '2026-12-09': 'Batalla de Ayacucho', '2026-12-25': 'Navidad', '2027-01-01': 'Año Nuevo', '2027-04-01': 'Jueves Santo', '2027-04-02': 'Viernes Santo', '2027-05-01': 'Día del Trabajo'};
+  const HOL = {'2026-12-08': 'Inmaculada Concepción', '2026-12-09': 'Batalla de Ayacucho', '2026-12-25': 'Navidad', '2027-01-01': 'Año Nuevo', '2027-03-25': 'Jueves Santo', '2027-03-26': 'Viernes Santo', '2027-05-01': 'Día del Trabajo', '2027-06-07': 'Día de la Bandera', '2027-06-29': 'San Pedro y San Pablo', '2027-07-23': 'Día de la Fuerza Aérea', '2027-07-28': 'Fiestas Patrias', '2027-07-29': 'Fiestas Patrias', '2027-08-06': 'Batalla de Junín', '2027-08-30': 'Santa Rosa de Lima', '2027-10-08': 'Combate de Angamos', '2027-11-01': 'Todos los Santos', '2027-12-08': 'Inmaculada Concepción', '2027-12-09': 'Batalla de Ayacucho', '2027-12-25': 'Navidad'};
   const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const DS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   const HRS = ['09:00', '10:00', '11:00', '12:00', '15:00', '16:00', '17:00', '18:00'];

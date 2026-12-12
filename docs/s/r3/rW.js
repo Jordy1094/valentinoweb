@@ -1,15 +1,22 @@
-/* Billetera · 3 variantes con calendario visible y horarios libres por servicio (datos de ejemplo) */
+/* Reserva Valentino · Mapa de calor con horarios reales (Supabase) */
 window.RW = (host, v) => {
   const G = gsap, R = R3, {$, $$, esc} = R, st = R.newSt(); st.svc = R.SV[0].id;
   const MS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], DW = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
   const CH = () => innerWidth <= 560 ? 190 : 214, PEEK = 50;
-  const BK = RW.bk || (RW.bk = {});
+  const DB = RW.db || (RW.db = {url: 'https://efjwljwnhfumqrwaengt.supabase.co', key: 'sb_publishable_wZtCXwsziofXY_lb7_15rQ__eHNMpAH', occ: {}});
+  const rpc = (fn, body) => fetch(DB.url + '/rest/v1/rpc/' + fn, {method: 'POST', headers: {apikey: DB.key, 'Content-Type': 'application/json'}, body: JSON.stringify(body)})
+    .catch(() => { throw new Error('No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.'); })
+    .then(async r => { const j = await r.json().catch(() => null); if (!r.ok) throw new Error((j && j.message) || 'Algo falló. Inténtalo otra vez.'); return j; });
+  const LIMA = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+  const lima = iso => { const p = Object.fromEntries(LIMA.formatToParts(new Date(iso)).map(x => [x.type, x.value])); return {k: p.year + '-' + p.month + '-' + p.day, m: +p.hour * 60 + +p.minute}; };
+  const addOcc = (o, a, b) => { const s0 = lima(a), e0 = lima(b); (o[s0.k] = o[s0.k] || []).push([s0.m, e0.k === s0.k ? e0.m : 1440]); };
+  const loadOcc = () => { const b = new Date(R.today); b.setDate(b.getDate() + 62); return rpc('horas_ocupadas', {desde: R.key(R.today), hasta: R.key(b)}).then(rows => { const o = {}; rows.forEach(r => addOcc(o, r.inicio, r.fin)); DB.occ = o; }); };
   const DOMH = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00'];
   const DUR = sid => ['im', 'sc'].includes(sid) ? 30 : 60;
   const hrs = (k, sid = st.svc) => { if (st.mod === 'dom') return DOMH; const end = [0, 6].includes(R.dt(k).getDay()) ? 20 * 60 : 21 * 60, out = [];
     for (let m = 17 * 60; m + DUR(sid) <= end; m += 30) out.push(R.p2(Math.floor(m / 60)) + ':' + R.p2(m % 60)); return out; };
   const hm = h => { const x = +h.slice(0, 2); return (x > 12 ? x - 12 : x) + ':' + h.slice(3, 5) + ' ' + (x < 12 ? 'a. m.' : 'p. m.'); };
-  const tk = (k, sid) => { if (st.mod === 'dom') return []; let s = [...(k + sid)].reduce((a, c) => a * 31 + c.charCodeAt(0), 11) % 2147483647; return hrs(k, sid).filter(h => { s = s * 16807 % 2147483647; return s % 10 < 3 || (BK[k + sid] || []).includes(h); }); };
+  const tk = (k, sid) => { if (st.mod === 'dom') return []; const O = DB.occ[k] || []; return hrs(k, sid).filter(h => { const m = +h.slice(0, 2) * 60 + +h.slice(3, 5), e = m + DUR(sid); return O.some(([a, b]) => m < b && a < e); }); };
   const free = (k, sid = st.svc) => { const d = R.dt(k); d.setHours(0, 0, 0, 0); if (d <= R.today || (R.HOL[k] && st.mod !== 'dom')) return 0; return hrs(k, sid).length - tk(k, sid).length; };
   const dayInfo = d => { const k = R.key(d), hol = R.HOL[k]; if (d <= R.today) return {k, past: 1, n: 0}; if (hol) return {k, hol, n: st.mod === 'dom' ? free(k) : 0}; return {k, n: free(k)}; };
   const short = k => { const d = R.dt(k); return R.DS[d.getDay()].slice(0, 3) + ' ' + d.getDate() + ' ' + MS[d.getMonth()]; };
@@ -143,15 +150,24 @@ window.RW = (host, v) => {
     if (g === 'mod' && b.dataset.mod !== st.mod) { st.mod = b.dataset.mod; $('.rbGo', host).textContent = st.mod === 'dom' ? 'Enviar solicitud de visita' : 'Separar mi cita'; const N = $('.rbDomN', host); N.hidden = st.mod !== 'dom'; if (!N.hidden) G.from(N, {opacity: 0, y: 12, duration: .5, ease: 'expo.out'}); st.time = null; V.svc(); counts(); fields(); G.from($$('label', ins), {opacity: 0, y: 10, stagger: .04, duration: .4}); pass(); } });
   const go = $('.rbGo', host); go.addEventListener('pointerenter', () => G.fromTo(go, {'--sh': '-130%'}, {'--sh': '130%', duration: 1, ease: 'power2.inOut'}));
   go.addEventListener('click', () => { const er = R.valid(st); if (st.mod === 'dom' && !st.f.dok) er.push('confirmar que entiendes que la visita se aprueba antes'); if (er.length) { err.textContent = 'Te falta: ' + er.join(', ') + '.'; G.fromTo(err, {x: -10}, {x: 0, duration: .6, ease: 'elastic.out(1,.3)'}); return; }
-    err.textContent = ''; if (st.mod !== 'dom') (BK[st.day + st.svc] = BK[st.day + st.svc] || []).push(st.time);
+    err.textContent = ''; if (go.disabled) return; go.disabled = true; const gl = go.textContent; go.textContent = st.mod === 'dom' ? 'Enviando…' : 'Separando tu cita…';
+    rpc('reservar', {p_servicio: st.svc, p_modalidad: st.mod === 'dom' ? 'domicilio' : 'consultorio', p_fecha: st.day, p_hora: st.time, p_nombre: st.f.n, p_dni: st.f.dni, p_celular: st.f.cel, p_correo: st.f.mail,
+      p_direccion: st.mod === 'dom' ? st.f.dir : null, p_consentimiento: !!st.f.ok, p_entiende_domicilio: !!st.f.dok})
+      .then(res => { const r0 = res[0]; if (st.mod !== 'dom') addOcc(DB.occ, r0.inicio, r0.fin); done(r0.codigo); })
+      .catch(x => { err.textContent = x.message; G.fromTo(err, {x: -10}, {x: 0, duration: .6, ease: 'elastic.out(1,.3)'}); loadOcc().then(() => { V.svc(); counts(); }).catch(() => {}); })
+      .finally(() => { go.disabled = false; go.textContent = gl; }); });
+  function done(cod) {
     const PS = $('.rbPass', host), back = $('.rbBack', host);
-    back.innerHTML = `<span class="ck"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 12l5 5 9-10"/></svg></span><h3>${st.mod === 'dom' ? 'Solicitud enviada.' : 'Cita separada.'}</h3><div class="big">${esc(R.svcOf(st.svc).title)}</div><div class="big">${R.fd(st.day)} · ${hm(st.time)}</div>
-      <p>${st.mod === 'dom' ? 'Las visitas a domicilio las revisa el consultorio. Te confirmaremos por correo si podemos ir ese día y a esa hora.' : 'Te enviamos tu pase de cita a ' + esc(st.f.mail) + ', con la dirección del consultorio. Mira tu tarjeta: ya tiene un horario libre menos.'}</p><button class="again">Hacer otra reserva</button>`;
+    back.innerHTML = `<span class="ck"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 12l5 5 9-10"/></svg></span><h3>${st.mod === 'dom' ? 'Solicitud enviada.' : 'Cita separada.'}</h3><div class="big">${esc(R.svcOf(st.svc).title)}</div><div class="big">${R.fd(st.day)} · ${hm(st.time)}</div><div class="big">Código ${esc(cod)}</div>
+      <p>${st.mod === 'dom' ? 'Las visitas a domicilio las revisa el consultorio. Te confirmaremos por correo si podemos ir ese día y a esa hora.' : 'Tu horario ya quedó separado. Guarda tu código: te servirá para cambiar o cancelar tu cita.'}</p><button class="again">Hacer otra reserva</button>`;
     counts(); const t = st.time; st.time = null; V.svc(); st.time = t;
     G.timeline().to(PS, {y: -16, scale: 1.02, duration: .3, ease: 'power2.out'}).to(PS, {rotationY: 180, duration: 1.1, ease: 'expo.inOut'}).to(PS, {y: 0, scale: 1, duration: .5, ease: 'back.out(2)'}, '-=.3')
       .fromTo($('.ck path', back), {strokeDasharray: 30, strokeDashoffset: 30}, {strokeDashoffset: 0, duration: .6, ease: 'power2.out'}, '-=.2')
       .from($$('h3,.big,p,.again', back), {opacity: 0, y: 14, duration: .5, ease: 'expo.out', stagger: .07}, '-=.4');
-    $('.again', back).onclick = () => RW(host, v); });
+    $('.again', back).onclick = () => RW(host, v); }
+
+  /* ---------- horarios reales desde la base de datos ---------- */
+  loadOcc().then(() => { V.svc(); counts(); }).catch(() => { err.textContent = 'No pudimos cargar los horarios. Recarga la página.'; });
 
   /* ---------- elegir servicio desde otras partes de la web ---------- */
   host.rwPick = (id, w) => { const s = id && R.svcOf(id); const nw = s ? s.w : w || st.w;
