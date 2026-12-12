@@ -151,9 +151,9 @@ window.RW = (host, v) => {
   const go = $('.rbGo', host); go.addEventListener('pointerenter', () => G.fromTo(go, {'--sh': '-130%'}, {'--sh': '130%', duration: 1, ease: 'power2.inOut'}));
   go.addEventListener('click', () => { const er = R.valid(st); if (st.mod === 'dom' && !st.f.dok) er.push('confirmar que entiendes que la visita se aprueba antes'); if (er.length) { err.textContent = 'Te falta: ' + er.join(', ') + '.'; G.fromTo(err, {x: -10}, {x: 0, duration: .6, ease: 'elastic.out(1,.3)'}); return; }
     err.textContent = ''; if (go.disabled) return; go.disabled = true; const gl = go.textContent; go.textContent = st.mod === 'dom' ? 'Enviando…' : 'Separando tu cita…';
-    rpc('reservar', {p_servicio: st.svc, p_modalidad: st.mod === 'dom' ? 'domicilio' : 'consultorio', p_fecha: st.day, p_hora: st.time, p_nombre: st.f.n, p_dni: st.f.dni, p_celular: st.f.cel, p_correo: st.f.mail,
+    rpc('reservar', {p_servicio: st.svc, p_modalidad: st.mod === 'dom' ? 'domicilio' : 'consultorio', p_fecha: st.day, p_hora: st.time, p_nombre: st.f.n, p_dni: st.f.dni, p_celular: st.f.cel, p_correo: st.f.mail.trim() || null,
       p_direccion: st.mod === 'dom' ? st.f.dir : null, p_consentimiento: !!st.f.ok, p_entiende_domicilio: !!st.f.dok})
-      .then(res => { const r0 = res[0]; if (st.mod !== 'dom') addOcc(DB.occ, r0.inicio, r0.fin); done(r0.codigo); })
+      .then(res => { const r0 = res[0]; if (st.mod !== 'dom') addOcc(DB.occ, r0.inicio, r0.fin); done(r0.codigo); document.dispatchEvent(new CustomEvent('rw:done', {detail: {st: {svc: st.svc, mod: st.mod, day: st.day, time: st.time, f: Object.assign({}, st.f)}, r: r0, host}})); })
       .catch(x => { err.textContent = x.message; G.fromTo(err, {x: -10}, {x: 0, duration: .6, ease: 'elastic.out(1,.3)'}); loadOcc().then(() => { V.svc(); counts(); }).catch(() => {}); })
       .finally(() => { go.disabled = false; go.textContent = gl; }); });
   function done(cod) {

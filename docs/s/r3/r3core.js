@@ -19,7 +19,7 @@ window.R3 = (() => {
   const WA = '#reservar';
   const newSt = () => ({w: 'pod', svc: null, mod: 'cons', day: null, time: null, f: {n: '', dni: '', cel: '', mail: '', dir: '', ok: false}});
   const valid = st => { const f = st.f, er = []; if (!st.svc) er.push('el servicio'); if (!st.day) er.push('el día'); if (!st.time) er.push('la hora'); if (f.n.trim().length < 3) er.push('tu nombre');
-    if (!/^\d{8}$/.test(f.dni)) er.push('DNI de 8 dígitos'); if (!/^9\d{8}$/.test(f.cel)) er.push('celular de 9 dígitos'); if (!/^\S+@\S+\.\S+$/.test(f.mail)) er.push('tu correo');
+    if (!/^\d{8}$/.test(f.dni)) er.push('DNI de 8 dígitos'); if (!/^9\d{8}$/.test(f.cel)) er.push('celular de 9 dígitos'); if ((f.mail.trim() || st.mod === 'dom') && !/^\S+@\S+\.\S+$/.test(f.mail.trim())) er.push(st.mod === 'dom' && !f.mail.trim() ? 'tu correo (obligatorio para domicilio)' : 'un correo válido');
     if (st.mod === 'dom' && f.dir.trim().length < 4) er.push('tu dirección'); if (!f.ok) er.push('aceptar el uso de datos'); return er; };
   const commit = st => { (booked[st.day] = booked[st.day] || []).push(st.time); };
   const coin = () => { const c = $('#coinSrc .coin'); return c ? c.cloneNode(true).outerHTML : ''; };
