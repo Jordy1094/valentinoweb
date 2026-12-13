@@ -6,13 +6,14 @@ create unique index if not exists citas_gestion_uk on public.citas (gestion);
 alter table public.citas add column if not exists cambios int not null default 0;
 
 -- Ver la cita desde el enlace
+drop function if exists public.mi_cita(uuid);
 create or replace function public.mi_cita(p_token uuid)
 returns table (codigo text, servicio_id text, servicio text, modalidad text, inicio timestamptz, fin timestamptz,
-               estado text, nombre text, direccion text, qr uuid, puede_cambiar boolean, cambios int)
+               estado text, nombre text, direccion text, qr uuid, puede_cambiar boolean, cambios int, tiene_correo boolean)
 language sql stable security definer set search_path = public as $$
   select c.codigo, c.servicio_id, s.nombre, c.modalidad, c.inicio, c.fin, c.estado, split_part(c.nombre, ' ', 1), c.direccion, c.qr,
          (c.estado in ('confirmada', 'pendiente', 'aprobada') and c.inicio > now() + interval '3 hours') as puede_cambiar,
-         c.cambios
+         c.cambios, (c.correo is not null)
   from public.citas c join public.servicios s on s.id = c.servicio_id
   where c.gestion = p_token;
 $$;

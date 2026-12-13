@@ -125,7 +125,7 @@
   });
 
   /* ---------- ¿Perdiste tu pase? ---------- */
-  function lostLink() { const g = $('#rw .rbGo'); if (!g || $('#rw .vLost')) return; const a = el('<button class="vLink vLost vX" type="button">¿Ya reservaste y perdiste tu pase? Míralo aquí</button>'); g.after(a); a.onclick = lost; }
+  function lostLink() { const g = $('#rw .rbGo'); if (!g || $('#rw .vLost')) return; const a = el('<button class="vLink vLost vX" type="button">¿Ya reservaste? Ver, cambiar o cancelar mi cita</button>'); g.after(a); a.onclick = lost; }
   function lost() {
     const veil = el('<div class="vVeil vX"></div>'), m = el(`<div class="vFloat vX sm" role="dialog" aria-modal="true"><button class="vClose" aria-label="Cerrar">×</button>
       <h3 class="vT">Ver mi pase otra vez</h3><p class="vP">Escribe el DNI y el celular con los que separaste tu cita.</p>
@@ -147,4 +147,5 @@
       call('/rest/v1/rpc/ver_pase', {p_dni: d, p_celular: c}).then(rows => { const r = rows && rows[0]; if (!r) throw new Error('No encontramos citas con ese DNI y celular.'); close(); floatPass(r, false); })
         .catch(x => { er.textContent = x.message; }).finally(() => { go.disabled = false; go.textContent = 'Mostrar mi pase'; }); };
   }
+  window.VSEG = {floatPass};
 })();
