@@ -31,7 +31,7 @@ begin
   return c.codigo;
 end $$;
 
--- Cambiar día y hora (hasta 3 horas antes, máximo 2 cambios). Mismo servicio y modalidad.
+-- Cambiar día y hora (hasta 3 horas antes, solo 1 cambio). Mismo servicio y modalidad.
 create or replace function public.cambiar_cita(p_token uuid, p_fecha date, p_hora time)
 returns table (codigo text, estado text, inicio timestamptz, fin timestamptz)
 language plpgsql volatile security definer set search_path = public as $$
@@ -41,7 +41,7 @@ begin
   if not found then raise exception 'No encontramos esa cita.' using errcode = 'P0001'; end if;
   if c.estado not in ('confirmada', 'pendiente', 'aprobada') then raise exception 'Esta cita ya no está activa.' using errcode = 'P0001'; end if;
   if c.inicio <= now() + interval '3 hours' then raise exception 'Faltan menos de 3 horas para tu cita: ya no se puede cambiar desde aquí.' using errcode = 'P0001'; end if;
-  if c.cambios >= 2 then raise exception 'Ya cambiaste esta cita 2 veces. Si necesitas otra fecha, cancélala y reserva de nuevo.' using errcode = 'P0001'; end if;
+  if c.cambios >= 1 then raise exception 'Ya cambiaste esta cita una vez. Si necesitas otra fecha, cancélala y reserva de nuevo.' using errcode = 'P0001'; end if;
 
   select s.minutos into v_min from public.servicios s where s.id = c.servicio_id;
   v_ini := (p_fecha + p_hora) at time zone 'America/Lima';

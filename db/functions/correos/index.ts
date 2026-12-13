@@ -68,7 +68,7 @@ function correoPaciente(c: any, svc: string) {
     ${c.modalidad === 'consultorio' ? fila('Lugar', esc(DIRECCION)) : fila('Visita en', esc(c.direccion || ''))}</table>`;
   const link = `${WEB}/?cita=${c.gestion}#reservar`;
   const cambios = `<p style="text-align:center;margin:22px 0 6px"><a href="${link}" style="display:inline-block;border:1px solid #0d3b32;color:#0d3b32;text-decoration:none;padding:11px 20px;border-radius:30px;font-size:15px">Cambiar o cancelar mi cita</a></p>
-    <p style="text-align:center;font-size:12px;color:#6b7f79;margin:0">Puedes hacerlo hasta 3 horas antes. Este enlace es solo tuyo: no lo compartas.</p>`;
+    <p style="text-align:center;font-size:12px;color:#6b7f79;margin:0">Puedes cambiarla una vez o cancelarla hasta 3 horas antes. Este enlace es solo tuyo: no lo compartas.</p>`;
   const cambiada = c.cambios > 0;
 
   if (c.modalidad === 'consultorio' && c.estado === 'confirmada') {
