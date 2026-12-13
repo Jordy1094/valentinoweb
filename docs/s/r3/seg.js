@@ -24,7 +24,7 @@
   /* ---------- DNI: el nombre aparece solo (RENIEC) ---------- */
   function lookup(dni, box, onYes, onNo) {
     box.innerHTML = `<div class="vWho vX"><small class="lk">Buscando tu DNI en RENIEC…</small><div class="sk"></div><div class="sk s2"></div></div>`;
-    return call('/functions/v1/reniec', {dni}).then(j => {
+    return call('/functions/v1/dynamic-task', {dni}).then(j => {
       box.innerHTML = `<div class="vWho vX"><div class="who"><span class="av">${esc(j.nombre[0])}</span><div><small>Este DNI es de</small><b>${esc(j.nombre)}</b></div></div><div class="q"><span>¿Eres tú?</span><button class="y" type="button">Sí, soy yo</button><button class="n" type="button">No</button></div></div>`;
       G.from(box.firstChild.children, {opacity: 0, y: 8, stagger: .07, duration: .45, ease: 'expo.out'});
       $('.y', box).onclick = () => { box.innerHTML = `<div class="vWho vX"><div class="who ok"><span class="av">✓</span><div><small>DNI comprobado con RENIEC</small><b>${esc(j.nombre)}</b></div></div></div>`; G.fromTo(box.firstChild, {backgroundColor: '#D6F1E8'}, {backgroundColor: '#F3F7F5', duration: 1}); onYes(j); };
