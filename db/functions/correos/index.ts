@@ -11,6 +11,7 @@ const BREVO = Deno.env.get('BREVO_API_KEY');
 const AVISO = Deno.env.get('AVISO_CORREO');
 const REMITENTE = { name: 'Valentino', email: Deno.env.get('REMITENTE_CORREO') || 'Consultoriovalentino@protonmail.com' };
 const DIRECCION = 'Valle Hermosa (II) Mz E Lt 18, Callao';
+const WEB = Deno.env.get('WEB_URL') || 'https://pruebas--valentino-podologia.netlify.app';
 const MAPS = 'https://www.google.com/maps/search/?api=1&query=2VFJ%2BQ8J%20Callao';
 
 const out = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -65,19 +66,22 @@ function correoPaciente(c: any, svc: string) {
   const datos = `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:0 0 18px">
     ${fila('Código', esc(c.codigo))}${fila('Servicio', esc(svc))}${fila('Día', esc(fecha))}${fila('Hora', esc(hora))}
     ${c.modalidad === 'consultorio' ? fila('Lugar', esc(DIRECCION)) : fila('Visita en', esc(c.direccion || ''))}</table>`;
-  const cambios = `<p style="font-size:14px;line-height:1.5;color:#3d544e">¿Necesitas cambiar o cancelar? Responde a este correo indicando tu código <b>${esc(c.codigo)}</b>.</p>`;
+  const link = `${WEB}/?cita=${c.gestion}#reservar`;
+  const cambios = `<p style="text-align:center;margin:22px 0 6px"><a href="${link}" style="display:inline-block;border:1px solid #0d3b32;color:#0d3b32;text-decoration:none;padding:11px 20px;border-radius:30px;font-size:15px">Cambiar o cancelar mi cita</a></p>
+    <p style="text-align:center;font-size:12px;color:#6b7f79;margin:0">Puedes hacerlo hasta 3 horas antes. Este enlace es solo tuyo: no lo compartas.</p>`;
+  const cambiada = c.cambios > 0;
 
   if (c.modalidad === 'consultorio' && c.estado === 'confirmada') {
     return {
-      asunto: `Tu cita está confirmada · ${c.codigo}`,
-      html: marco(`${nom}, tu cita está confirmada`, `${datos}
+      asunto: cambiada ? `Tu cita fue cambiada · ${c.codigo}` : `Tu cita está confirmada · ${c.codigo}`,
+      html: marco(cambiada ? `${nom}, tu cita fue cambiada` : `${nom}, tu cita está confirmada`, `${datos}
         <div style="text-align:center;background:#f6f9f8;border:1px solid #dfe9e5;border-radius:14px;padding:18px 10px;margin:0 0 18px">
           ${qrTabla('VALENTINO:' + c.qr)}
           <div style="font-size:14px;margin-top:12px;color:#17332c"><b>Muestra este código al llegar</b></div>
           <div style="font-size:12px;color:#6b7f79;margin-top:4px">También puedes dar tu DNI en recepción.</div>
         </div>
         <p style="text-align:center;margin:0 0 18px"><a href="${MAPS}" style="display:inline-block;background:#0d3b32;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:30px;font-size:15px">Cómo llegar</a></p>
-        <p style="font-size:14px;line-height:1.5;color:#3d544e">Te recomendamos llegar 10 minutos antes.</p>${cambios}`),
+        <p style="font-size:14px;line-height:1.5;color:#3d544e;text-align:center">Te recomendamos llegar 10 minutos antes.</p>${cambios}`),
     };
   }
   if (c.estado === 'pendiente') {
@@ -111,16 +115,23 @@ function correoPaciente(c: any, svc: string) {
 }
 
 function correoConsultorio(c: any, svc: string) {
-  if (!['confirmada', 'pendiente'].includes(c.estado)) return null;
   const { fecha, hora } = fechaLima(c.inicio);
   const dom = c.modalidad === 'domicilio';
+  const porPaciente = /Cancelada por el paciente/.test(c.nota || '');
+  let asunto = '', titulo = '';
+  if (c.estado === 'cancelada' && porPaciente) { asunto = `Cita cancelada por el paciente · ${fecha} ${hora}`; titulo = 'El paciente canceló su cita'; }
+  else if (['confirmada', 'pendiente'].includes(c.estado) && c.cambios > 0) { asunto = `Cita cambiada · ahora ${fecha} ${hora}`; titulo = 'El paciente cambió su cita'; }
+  else if (c.estado === 'pendiente') { asunto = `Solicitud a domicilio por aprobar · ${fecha} ${hora}`; titulo = 'Solicitud de visita a domicilio'; }
+  else if (c.estado === 'confirmada') { asunto = `Nueva cita · ${fecha} ${hora}`; titulo = 'Nueva cita en el consultorio'; }
+  else return null;
   return {
-    asunto: dom ? `Solicitud a domicilio por aprobar · ${fecha} ${hora}` : `Nueva cita · ${fecha} ${hora}`,
-    html: marco(dom ? 'Solicitud de visita a domicilio' : 'Nueva cita en el consultorio', `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%">
+    asunto,
+    html: marco(titulo, `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%">
       ${fila('Código', esc(c.codigo))}${fila('Servicio', esc(svc))}${fila('Día', esc(fecha))}${fila('Hora', esc(hora))}
       ${fila('Paciente', esc(c.nombre))}${fila('DNI', esc(c.dni) + (c.dni_verificado ? ' ✓ RENIEC' : ' (sin comprobar)'))}
-      ${fila('Celular', esc(c.celular))}${fila('Correo', esc(c.correo || 'no dejó'))}${dom ? fila('Dirección', esc(c.direccion || '')) : ''}</table>
-      ${dom ? '<p style="font-size:15px;line-height:1.5;margin-top:16px"><b>Falta aprobar o rechazar esta visita.</b></p>' : ''}`),
+      ${fila('Celular', esc(c.celular))}${fila('Correo', esc(c.correo || 'no dejó'))}${dom ? fila('Dirección', esc(c.direccion || '')) : ''}
+      ${c.cambios > 0 && c.nota ? fila('Historial', esc(c.nota)) : ''}</table>
+      ${dom && c.estado === 'pendiente' ? '<p style="font-size:15px;line-height:1.5;margin-top:16px"><b>Falta aprobar o rechazar esta visita.</b></p>' : ''}`),
   };
 }
 
