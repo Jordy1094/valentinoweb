@@ -141,8 +141,9 @@ Deno.serve(async (req) => {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return out({ error: 'Sin cita' }, 400);
 
   // Toma la cita solo si su estado aún no fue avisado (evita correos repetidos)
-  const cr = await db(`citas?id=eq.${id}&select=estado,avisado`).then((r) => r.json()).catch(() => []);
-  const actual = Array.isArray(cr) && cr[0];
+  const cr = await db(`citas?id=eq.${id}&select=estado,avisado`).then((r) => r.json()).catch((e) => ({ error: String(e) }));
+  if (!Array.isArray(cr)) { console.error('Lectura de cita falló', cr); return out({ error: 'No se pudo leer la cita', detalle: cr }, 500); }
+  const actual = cr[0];
   if (!actual) return out({ error: 'Cita no encontrada' }, 404);
   if (actual.avisado === actual.estado) return out({ ok: true, nada: 'ya avisado' });
   const tom = await db(`citas?id=eq.${id}&estado=eq.${actual.estado}&or=(avisado.is.null,avisado.neq.${actual.estado})`, {
