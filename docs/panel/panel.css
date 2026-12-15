@@ -54,3 +54,12 @@ button{font:inherit;cursor:pointer}
 @media (max-width:860px){.agenda,.rec{grid-template-columns:1fr}.board{grid-template-columns:1fr}.col{min-height:0}.scanTile{min-height:230px}}
 @media (max-width:520px){.tl{padding-left:64px}.tl::before{left:48px}.slot .hr{left:-64px;width:44px;font-size:13.5px}.slot::before{left:-21px}.pTop .who{display:none}}
 .typed[hidden]{display:none}
+/* sin cámara en vivo: mensaje claro, sin marco ni línea encima */
+.cam.noCam{aspect-ratio:auto;min-height:0;background:#13201D}
+.cam.noCam .fr,.cam.noCam .ln,.cam.noCam video{display:none}
+.cam.noCam .msg{position:static;display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 20px 22px}
+.cam.noCam .nIco{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#1E3A33;color:#E9C978}
+.cam.noCam .msg b{font:700 15.5px/1.4 var(--fB,Manrope);color:#fff;max-width:30ch}
+.cam.noCam .msg span:not(.nIco){font:500 13.5px/1.45 var(--fB,Manrope);color:#9FB8B1}
+.cam.noCam .nGo{margin-top:6px;min-height:50px;padding:0 26px;border:0;border-radius:980px;background:#E9C978;color:#0B1513;font:800 16px var(--fB,Manrope);cursor:pointer}
+.scan.noCamM .alt [data-k=foto]{display:none}.scan.noCamM .alt{grid-template-columns:1fr}.cam.noCam .nIco svg{width:30px;height:30px}

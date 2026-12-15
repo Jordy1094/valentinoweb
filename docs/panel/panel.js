@@ -259,8 +259,11 @@
     const found = txt => { stop(); buscar(String(txt || '').trim(), m, close); };
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}}).then(s => { stream = s; video.srcObject = s; return video.play(); }).then(() => { msg.remove();
         const tick = () => { if (!stream) return; if (video.readyState >= 2) { const w = 480, h = Math.round(video.videoHeight / video.videoWidth * w) || 480; cv.width = w; cv.height = h; cx.drawImage(video, 0, 0, w, h); const r = jsQR(cx.getImageData(0, 0, w, h).data, w, h, {inversionAttempts: 'dontInvert'}); if (r && r.data) return found(r.data); } raf = requestAnimationFrame(tick); }; tick(); })
-      .catch(() => { msg.innerHTML = 'No se pudo abrir la cámara.<br>Usa <b>Tomar foto del QR</b> o escribe el código.'; });
-    else msg.innerHTML = 'Este navegador no deja usar la cámara aquí.<br>Usa <b>Tomar foto del QR</b>.';
+      .catch(() => sinCam('No se pudo abrir la cámara. Revisa que le diste permiso.'));
+    else sinCam(window.isSecureContext ? 'Este navegador no permite la cámara en vivo.' : 'En esta copia de prueba la cámara en vivo no abre. En la web publicada sí funciona.');
+    function sinCam(t) { stop(); const c = $('.cam', m); c.classList.add('noCam'); m.classList.add('noCamM'); if (G) G.killTweensOf($('.ln', c));
+      msg.innerHTML = `<span class="nIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><b>${t}</b><span>Toma una foto del QR y lo leemos al instante.</span><button type="button" class="nGo">Tomar foto del QR</button>`;
+      $('.nGo', msg).onclick = () => $('[data-k=foto]', m).click(); }
     $('[data-k=foto]', m).onclick = () => { const f = $('#pFile'); f.value = ''; f.onchange = () => { const file = f.files[0]; if (!file) return; const im = new Image(); im.onload = () => { const w = Math.min(1400, im.width), h = Math.round(im.height * w / im.width); cv.width = w; cv.height = h; cx.drawImage(im, 0, 0, w, h); const r = jsQR(cx.getImageData(0, 0, w, h).data, w, h); r ? found(r.data) : resultado(m, close, 'No encontramos un QR en esa foto. Acércate más y que salga nítido.'); }; im.src = URL.createObjectURL(file); }; f.click(); };
     $('[data-k=tipo]', m).onclick = () => { const t = $('.typed', m); t.hidden = false; $('input', t).focus(); $('button', t).onclick = () => found($('input', t).value); $('input', t).onkeydown = e => { if (e.key === 'Enter') found($('input', t).value); }; };
   }
