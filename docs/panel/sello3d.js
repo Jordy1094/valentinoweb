@@ -27,8 +27,12 @@ async function coin3D(stage) {
   const src = new DOMParser().parseFromString(SVG, 'image/svg+xml').documentElement;
   src.querySelector('.coin-edge').remove(); src.querySelector('.coin-face').removeAttribute('transform');
   src.setAttribute('viewBox', '-138 -138 276 276'); src.setAttribute('width', 1024); src.setAttribute('height', 1024); src.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(src));
-  try { await img.decode(); } catch (e) { return fail(); }
+  /* cara ya dibujada como imagen (Safari/iPhone deja en blanco el SVG pasado a canvas) */
+  const cargar = u => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = u; });
+  let img;
+  try { img = await cargar('../s/sello-cara.webp'); }
+  catch (e) { try { img = await cargar('../s/sello-cara.png'); }
+    catch (e2) { try { img = await cargar('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(src))); } catch (e3) { return fail(); } } }
   const fc = document.createElement('canvas'); fc.width = fc.height = 1024; fc.getContext('2d').drawImage(img, 0, 0, 1024, 1024);
   const tex = new THREE.CanvasTexture(fc); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
 
