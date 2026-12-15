@@ -228,9 +228,9 @@
 
   /* ---------- clics ---------- */
   document.addEventListener('click', e => {
-    const t = e.target; if (!$('#app') || $('#app').hidden) return;
+    const t = e.target; if (t.closest('[data-salir]') && document.body.classList.contains('in')) return salir();
+    if (!$('#app') || $('#app').hidden) return;
     if (t.closest('[data-scan]')) return scanner();
-    if (t.closest('[data-salir]')) return salir();
     if (t.closest('[data-reload]')) return cargar(false).then(() => toast('Agenda actualizada')).catch(er => er.message !== 'sesión' && toast(er.message, 'bad'));
     const go = t.closest('[data-go]'); if (go) { DIA = go.dataset.go; SEL = null; FIL = 'todas'; return cargar(true).catch(er => er.message !== 'sesión' && toast(er.message, 'bad')); }
     const wk = t.closest('[data-wk]'); if (wk) { DIA = addDays(lunes(DIA), +wk.dataset.wk); SEL = null; return cargar(true).catch(er => er.message !== 'sesión' && toast(er.message, 'bad')); }
@@ -290,7 +290,7 @@
 
   /* ---------- entrar ---------- */
   function login(msg) {
-    closeDr(true); document.body.classList.remove('in'); document.body.classList.add('out'); $('#app').hidden = true; $('#app').innerHTML = ''; $('.who').hidden = true;
+    closeDr(true); if (window.PCHAT) PCHAT.stop(); document.body.classList.remove('in'); document.body.classList.add('out'); $('#app').hidden = true; $('#app').innerHTML = ''; $('.who').hidden = true;
     const L = $('#login'); L.hidden = false; $('.lErr', L).textContent = msg || ''; $('.lErr', L).hidden = !msg; $('button', L).disabled = false;
     lHora(); if (G) { G.from($$('.lCard > *, .lSide > *, .lTop > *', L), {opacity: 0, y: 16, stagger: .05, duration: .7, ease: 'expo.out'}); aurora(); }
   }
@@ -306,7 +306,7 @@
     document.body.classList.add('in'); document.body.classList.remove('out'); $('#login').hidden = true; const app = $('#app'); app.hidden = false; app.innerHTML = '<p class="gEmpty">Cargando la agenda…</p>';
     ROL = await rpc('panel_yo');
     $('.who').hidden = false; $('#quien').textContent = (S.email || '').split('@')[0] + (ROL ? ' · ' + ROL : '');
-    DIA = hoyISO(); await cargar(true); startAuto();
+    DIA = hoyISO(); await cargar(true); startAuto(); if (window.PCHAT) PCHAT.start();
   }
   $('#login form').onsubmit = async e => {
     e.preventDefault(); const f = e.target, b = $('[type=submit]', f), er = $('.lErr', f); b.disabled = true; er.hidden = true;
@@ -314,7 +314,7 @@
     catch (x) { if (x.message !== 'sesión') { er.textContent = x.message; er.hidden = false; } b.disabled = false; }
   };
   const eye = $('.lEye'); if (eye) eye.onclick = () => { const i = $('#login [name=clave]'), v = i.type === 'password'; i.type = v ? 'text' : 'password'; eye.setAttribute('aria-label', v ? 'Ocultar clave' : 'Mostrar clave'); eye.classList.toggle('on', v); };
-  window.PANEL = {entrar: () => { S = S || {at: 'demo', rt: 'demo', exp: Date.now() + 36e5, email: 'garcia@valentinoperu.com'}; return entrar(); }, login: () => login(), recargar: () => cargar(true)};
+  window.PANEL = {entrar: () => { S = S || {at: 'demo', rt: 'demo', exp: Date.now() + 36e5, email: 'garcia@valentinoperu.com'}; return entrar(); }, login: () => login(), recargar: () => cargar(true), rpc, toast, dialog, esc, IC, rol: () => ROL};
   if (DEMO && DEMO.manual) return;
   load(); if (S) entrar().catch(() => {}); else login();
 })();
