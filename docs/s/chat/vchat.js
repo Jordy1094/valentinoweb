@@ -60,7 +60,7 @@
       <form class="vcF vcName" novalidate><label>¿Cómo te llamas?<input name="n" required maxlength="60" autocomplete="given-name" placeholder="Ej. Rosa"></label><button class="vcGo"><span><b>Empezar a chatear</b><small>Te respondemos en minutos</small></span><i>${IC.send}</i></button>${priv}</form></div>`;
   }
   function vistaChat() {
-    return `<div class="vcBody vcLog">${E.abierto ? '' : offNote()}<div class="vcMsg in">¡Hola ${esc(S.nombre)}! 👋 Cuéntanos en qué te ayudamos.</div></div>
+    return `<div class="vcBody vcLog">${E.abierto ? '' : offNote()}<div class="vcMsg in">¡Hola${S.nombre ? " " + esc(S.nombre) : ""}! 👋 Cuéntanos en qué te ayudamos.</div></div>
       <div class="vcFoot"><form class="vcComp"><textarea rows="1" maxlength="1000" placeholder="Escribe tu mensaje…" aria-label="Mensaje"></textarea><button class="vcSend" aria-label="Enviar">${IC.send}</button></form><p class="vcNote">${IC.lock}Solo el consultorio lee tus mensajes</p></div>`;
   }
   const chips = () => `<div class="vcChips"><button type="button">¿Cuánto cuesta?</button><button type="button">¿Atienden a domicilio?</button><button type="button" data-res>Quiero reservar</button><button type="button">Tengo una cita</button></div>`;
@@ -91,6 +91,7 @@
     try {
       const r = await rpc('chat_leer', {p_token: S.token, p_desde: ultimo});
       if (!r.existe) { guardar(S = null); pintar(); return; }
+      if (r.nombre && S.nombre !== r.nombre) { S.nombre = r.nombre; guardar(S); }
       if (r.estado) { const was = E.abierto; E = r.estado; T = textos(E); if (was !== E.abierto) { const st = $('.vcEst', root); if (st) st.textContent = estadoTxt(); root.className = 'vc ' + (E.abierto ? 'abierto' : 'cerrado'); } }
       if (r.bloqueado) { const f = $('.vcFoot', root); if (f) f.innerHTML = '<p class="vcNote">Esta conversación está cerrada.</p>'; }
       r.mensajes.forEach(m => { burbuja(m, anim); ultimo = Math.max(ultimo, m.id); });
@@ -146,8 +147,13 @@
   addEventListener('keydown', e => { if (e.key === 'Escape' && abierto) cerrar(); });
 
   async function iniciar() {
+    /* llegó desde el correo "Te respondimos": ?chat=<código secreto de su conversación> */
+    let desdeCorreo = false;
+    try { const u = new URL(location.href), t = u.searchParams.get('chat');
+      if (t && /^[0-9a-f-]{36}$/i.test(t)) { if (!S || S.token !== t) { S = {token: t, nombre: ''}; guardar(S); } desdeCorreo = true; }
+      if (t) { u.searchParams.delete('chat'); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch (e) {}
     try { E = await rpc('chat_estado'); } catch (e) { return; } /* si el chat aún no existe en la base de datos, no se muestra nada */
-    if (!E) return; document.body.append(root); pintar();
+    if (!E) return; document.body.append(root); pintar(); if (desdeCorreo) setTimeout(abrir, 700);
     if (G) { G.fromTo($('.vcLaunch', root), {y: 30, opacity: 0}, {y: 0, opacity: 1, duration: .7, ease: 'expo.out', delay: .4});
       if (E.abierto) G.to($('.vcLaunch .vcDot', root), {boxShadow: '0 0 0 8px rgba(34,197,94,0)', duration: 1.4, repeat: -1, ease: 'power1.out', startAt: {boxShadow: '0 0 0 0 rgba(34,197,94,.55)'}}); }
     if (S) try { badge(await rpc('chat_pendientes', {p_token: S.token})); } catch (e) {}

@@ -44,11 +44,11 @@
   function pintar(anim) {
     movil = innerWidth <= 820;
     const c = $('#chat'); c.className = `pcW sub-${sub}${movil && SEL ? ' conv' : ''}`;
-    c.innerHTML = `<div class="pcSeg" role="tablist"><button data-sub="msj" aria-pressed="${sub === 'msj'}">Mensajes${badgeN() ? `<i>${badgeN()}</i>` : ''}</button><button data-sub="hor" aria-pressed="${sub === 'hor'}">Horario del chat</button></div>
+    c.innerHTML = `<div class="pcSeg" role="tablist"><button data-sub="msj" aria-pressed="${sub === 'msj'}">Mensajes${badgeN() ? `<i>${badgeN()}</i>` : ''}</button><button data-sub="hor" aria-pressed="${sub === 'hor'}">Horario</button><button data-sub="avi" aria-pressed="${sub === 'avi'}">Avisos</button></div>
       <section class="pcInbox" data-v="msj">${bandeja()}</section>
       <section class="pcConv" data-v="msj">${conversa()}</section>
-      <aside class="pcSide" data-v="hor"><section class="pcCard pcHor">${horario()}</section></aside>`;
-    bindConv(); bindHor();
+      <aside class="pcSide"><section class="pcCard pcHor" data-v="hor">${horario()}</section><section class="pcCard pcAvi" data-v="avi">${avisos()}</section></aside>`;
+    bindConv(); bindHor(); if (sub === 'avi' || !movil) cargarAvisos();
     const ms = $('.pcMsgs'); if (ms) ms.scrollTop = ms.scrollHeight;
     if (anim && G) G.from($$('.pcInbox, .pcConv, .pcCard', c).filter(e => e.offsetParent), {opacity: 0, y: 14, stagger: .06, duration: .6, ease: 'expo.out'});
   }
@@ -149,6 +149,63 @@
   async function cargarCfg() { const a = JSON.stringify((CFG || {}).respuestas); CFG = await P().rpc('panel_chat_config'); dirty = false; repHor(); const q = $('.pcConv'); if (q && CONV && !CONV.bloqueado && a !== JSON.stringify(CFG.respuestas) && !$('.pcComp textarea').value) { q.innerHTML = conversa(); bindConv(); const ms = $('.pcMsgs'); if (ms) ms.scrollTop = ms.scrollHeight; } }
   const minHastaManana = () => { const now = new Date(), d = new Date(hoy() + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); const t = new Date(d.toISOString().slice(0, 10) + 'T06:00:00-05:00'); return Math.max(30, Math.round((t - now) / 6e4)); };
 
+
+  /* ---------- avisos al celular (notificaciones) ---------- */
+  const TIPOS = [['reservas', 'Reservas'], ['domicilios', 'Domicilios'], ['chat', 'Chat'], ['cancelaciones', 'Cambios y cancelaciones']];
+  const PUSH = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const APP = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let DEV = null, MIO = '', armando = false;
+  const equipoNombre = () => (IOS ? (/iPad/.test(navigator.userAgent) || navigator.platform === 'MacIntel' ? 'iPad' : 'iPhone') : /Android/.test(navigator.userAgent) ? 'Celular' : 'Computadora') + ' de ' + P().quien();
+  const ICD = n => /iphone|celular|android|móvil|movil/i.test(n) ? '<svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>' : '<svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/></svg>';
+  function nota() {
+    if (!window.isSecureContext) return '<div class="pcNote"><b>Los avisos se activan en la web publicada</b><span>Esta copia de prueba no tiene candado 🔒. Entra al panel desde pruebas.valentinoperu.com para activarlos.</span></div>';
+    if (IOS && !APP()) return `<div class="pcNote"><b>En iPhone, primero agrega el panel a tu inicio</b><ol><li>Toca el botón <b>Compartir</b> <span class="pcShare" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 11v8a2 2 0 002 2h10a2 2 0 002-2v-8"/></svg></span> de Safari.</li><li>Elige <b>Agregar a inicio</b>.</li><li>Abre <b>Valentino</b> desde ese ícono y vuelve aquí.</li></ol></div>`;
+    if (!PUSH) return '<div class="pcNote"><b>Este navegador no permite avisos</b><span>Usa Chrome, Edge o Safari actualizados.</span></div>';
+    if (Notification.permission === 'denied') return '<div class="pcNote w"><b>Los avisos están bloqueados en este equipo</b><span>Ábrelos en los ajustes del navegador o del celular: Notificaciones › Valentino › Permitir. Luego vuelve aquí.</span></div>';
+    return '';
+  }
+  function avisos() {
+    const n = nota(), mio = DEV && DEV.find(d => d.esEste);
+    return `<div class="pcH"><h2>Avisos al celular</h2></div>
+      <p class="pcTxt">Elige qué celulares o computadoras reciben notificaciones y de qué. Suenan como cualquier app, aunque el panel esté cerrado.</p>
+      ${DEV === null ? '<p class="pcEmptyS">Cargando…</p>' : `<ul class="pcDev">${DEV.map(d => `<li class="${d.activo ? '' : 'no'}" data-dev="${d.id}"><span class="pcDi">${ICD(d.nombre)}</span><div><b>${esc(d.nombre)}</b><small>${esc(d.quien || '')}${d.rol ? ' · ' + esc(d.rol) : ''}${d.esEste ? ' · <em>este equipo</em>' : ''}</small>
+          <div class="pcTg">${TIPOS.map(([k, l]) => `<button data-tipo="${k}" aria-pressed="${!d.tipos || d.tipos[k] !== false}">${l}</button>`).join('')}</div><button class="pcQuitar" data-quitar>Quitar este equipo</button></div>
+          <button class="sw" role="switch" aria-checked="${d.activo}" aria-label="Avisos en ${esc(d.nombre)}" data-devsw><i></i></button></li>`).join('') || '<li class="pcNone"><span>Todavía ningún equipo recibe avisos.</span></li>'}</ul>`}
+      ${n}
+      ${!n && !mio ? `<div class="pcAddF"><label>Nombre de este equipo<input data-devname maxlength="40" value="${esc(equipoNombre())}"></label>
+        <button class="gB pri dB pcAdd" data-activar${armando ? ' disabled' : ''}><span class="gI"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1112 0c0 5 2 6.5 2 6.5H4S6 14 6 9zM10 19.5a2 2 0 004 0"/></svg></span><span class="gT"><b>${armando ? 'Activando…' : 'Activar avisos en este equipo'}</b><small>Tu celular te pedirá permiso: toca "Permitir"</small></span></button></div>` : ''}
+      ${DEV && DEV.length ? '<button class="pcLink" data-prueba>Enviar un aviso de prueba a mis equipos</button>' : ''}`;
+  }
+  const repAvi = () => { const s = $('.pcAvi'); if (s) s.innerHTML = avisos(); };
+  async function miEndpoint() { if (!PUSH) return ''; try { const r = await navigator.serviceWorker.getRegistration('./'); const sb = r && await r.pushManager.getSubscription(); return sb ? sb.endpoint : ''; } catch (e) { return ''; } }
+  async function cargarAvisos() {
+    try { const [l, me] = await Promise.all([P().rpc('panel_push_lista'), miEndpoint()]); MIO = me;
+      DEV = (l || []).map(d => ({...d, esEste: !!me && me.endsWith(d.endpoint_fin)})); repAvi(); }
+    catch (e) { if (e.message !== 'sesión') { DEV = []; repAvi(); } }
+  }
+  async function funcion(body, conLogin) {
+    if (conLogin) await P().rpc('panel_yo'); // renueva la sesión si hace falta
+    const r = await fetch(`${P().db.url}/functions/v1/avisos`, {method: 'POST', headers: {apikey: P().db.key, Authorization: 'Bearer ' + (conLogin ? P().token() : P().db.key), 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'No se pudo. Revisa tu internet.'); return j;
+  }
+  const u8 = b => { const s = atob((b + '='.repeat((4 - b.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, c => c.charCodeAt(0)); };
+  async function activar() {
+    const nombre = ($('[data-devname]') || {}).value || equipoNombre();
+    const perm = await Notification.requestPermission(); // primero el permiso (iPhone lo exige justo al tocar)
+    if (perm !== 'granted') { repAvi(); throw new Error(perm === 'denied' ? 'No diste permiso. Puedes activarlo en los ajustes del navegador.' : 'No se activaron los avisos.'); }
+    armando = true; repAvi();
+    try {
+      const reg = await navigator.serviceWorker.register('sw.js', {scope: './'}); await navigator.serviceWorker.ready;
+      const {clave} = await funcion({accion: 'clave'});
+      let sb = await reg.pushManager.getSubscription();
+      if (sb) { const k = sb.options && sb.options.applicationServerKey; if (k && btoa(String.fromCharCode(...new Uint8Array(k))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') !== clave) { await sb.unsubscribe(); sb = null; } }
+      if (!sb) sb = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: u8(clave)});
+      const j = sb.toJSON(); await P().rpc('panel_push_guardar', {p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_nombre: nombre});
+      P().toast('Avisos activados en este equipo');
+    } finally { armando = false; await cargarAvisos(); }
+  }
+
   /* ---------- datos ---------- */
   async function cargarLista() { H = await P().rpc('panel_chat_hilos') || []; const h = viendo() && H.find(x => x.id === SEL); if (h) h.sin_leer = 0; refrescarBandeja(); }
   const viendo = () => tab === 'chat' && SEL && !document.hidden && (!movil || !!$('#chat.conv'));
@@ -175,6 +232,16 @@
     const rq = t.closest('[data-rq]'); if (rq) { const ta = $('.pcComp textarea'); ta.value = CFG.respuestas[+rq.dataset.rq]; ta.dispatchEvent(new Event('input')); ta.focus(); return; }
     if (t.closest('[data-editrq]')) return editarRq();
     if (t.closest('[data-blq]')) return bloquear();
+    if (t.closest('[data-activar]')) { try { await activar(); } catch (er) { fallo(er); } return; }
+    if (t.closest('[data-prueba]')) { const b = t.closest('[data-prueba]'); b.disabled = true; try { const r = await funcion({accion: 'prueba'}, true); P().toast(r.enviados ? 'Aviso de prueba enviado. Debería sonar en unos segundos' : 'No tienes equipos con avisos encendidos', r.enviados ? '' : 'bad'); } catch (er) { fallo(er); } setTimeout(() => { b.disabled = false; }, 20000); return; }
+    const dv = t.closest('[data-dev]');
+    if (dv) { const id = dv.dataset.dev, d = DEV.find(x => x.id === id);
+      try {
+        if (t.closest('[data-devsw]')) { d.activo = !d.activo; repAvi(); await P().rpc('panel_push_cambiar', {p_id: id, p_activo: d.activo}); return; }
+        const tp = t.closest('[data-tipo]'); if (tp) { const k = tp.dataset.tipo, v = !(d.tipos && d.tipos[k] === false); d.tipos = {...d.tipos, [k]: !v}; repAvi(); await P().rpc('panel_push_cambiar', {p_id: id, p_tipos: {[k]: !v}}); return; }
+        if (t.closest('[data-quitar]')) return P().dialog(`<h3>¿Quitar "${esc(d.nombre)}"?</h3><p>Ese equipo dejará de recibir avisos. Puedes volver a activarlo cuando quieras desde ese mismo equipo.</p><div class="gActs"><button class="gB no" data-ok>Sí, quitar</button><button class="gB" data-no>Volver</button></div>`,
+          async () => { await P().rpc('panel_push_borrar', {p_id: id}); if (d.esEste) { try { const r = await navigator.serviceWorker.getRegistration('./'); const sb = r && await r.pushManager.getSubscription(); if (sb) await sb.unsubscribe(); } catch (e) { /* nada */ } } await cargarAvisos(); P().toast('Equipo quitado'); });
+      } catch (er) { fallo(er); cargarAvisos(); } return; }
     if (t.closest('[data-enc]')) { const v = !CFG.encendido; try { await guardar({encendido: v}, v ? 'Chat encendido' : 'Chat apagado: nadie puede chatear ahora'); } catch (er) { fallo(er); } return; }
     const pz = t.closest('[data-pausa]'); if (pz) { const v = pz.dataset.pausa === 'manana' ? minHastaManana() : +pz.dataset.pausa; try { await guardar({pausa_min: v}, v ? 'Chat en pausa' : 'Pausa quitada'); } catch (er) { fallo(er); } return; }
     const ds = t.closest('[data-dsw]'); if (ds) { const r = ds.closest('[data-dia]'), hr = leerHorario(); hr[r.dataset.dia] = hr[r.dataset.dia] ? null : (CONSULTORIO[r.dataset.dia]); CFG = {...CFG, horario: hr, fuera_modo: $('[data-modo]').value}; dirty = true; repHor(false); return; }
@@ -196,12 +263,13 @@
         $('.pcConv').innerHTML = conversa(); refrescarBandeja(); P().toast('Conversación bloqueada', 'bad'); });
   }
 
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (!on || !e.data || e.data.tipo !== 'abrir') return; if (/#chat/.test(e.data.u)) { sub = 'msj'; ir('chat'); } else { ir('agenda'); P().recargar(); } });
   addEventListener('resize', () => { const m = innerWidth <= 820; if (m !== movil && tab === 'chat') { movil = m; pintar(false); } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && on) cargarLista().catch(() => {}); });
 
   window.PCHAT = {
-    start() { if (on) return; on = true; tabs(); $('.pTabs').hidden = false; ir('agenda'); antes = -1; cargarLista().catch(() => {}); cargarCfg().catch(() => {});
+    start() { if (on) return; on = true; tabs(); $('.pTabs').hidden = false; ir(/^#chat/.test(location.hash) ? 'chat' : 'agenda'); antes = -1; cargarLista().catch(() => {}); cargarCfg().catch(e => { if (/find the function|does not exist|schema cache/i.test(e.message)) { on = false; clearInterval(tList); $('.pTabs').hidden = true; } });
       let k = 0; clearInterval(tList); tList = setInterval(() => { k++; if (document.hidden || (tab !== 'chat' && k % 2)) return; cargarLista().catch(() => {}); if (tab === 'chat' && !dirty && k % 3 === 0) cargarCfg().catch(() => {}); }, 8000); },
-    stop() { on = false; clearInterval(tList); clearInterval(tConv); H = []; SEL = null; CONV = null; CFG = null; dirty = false; const n = $('.pTabs'); if (n) n.hidden = true; const c = $('#chat'); if (c) { c.hidden = true; c.innerHTML = ''; } tab = 'agenda'; document.title = 'Valentino · Panel del consultorio'; }
+    stop() { on = false; DEV = null; clearInterval(tList); clearInterval(tConv); H = []; SEL = null; CONV = null; CFG = null; dirty = false; const n = $('.pTabs'); if (n) n.hidden = true; const c = $('#chat'); if (c) { c.hidden = true; c.innerHTML = ''; } tab = 'agenda'; document.title = 'Valentino · Panel del consultorio'; }
   };
 })();

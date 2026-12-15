@@ -314,7 +314,7 @@
     catch (x) { if (x.message !== 'sesión') { er.textContent = x.message; er.hidden = false; } b.disabled = false; }
   };
   const eye = $('.lEye'); if (eye) eye.onclick = () => { const i = $('#login [name=clave]'), v = i.type === 'password'; i.type = v ? 'text' : 'password'; eye.setAttribute('aria-label', v ? 'Ocultar clave' : 'Mostrar clave'); eye.classList.toggle('on', v); };
-  window.PANEL = {entrar: () => { S = S || {at: 'demo', rt: 'demo', exp: Date.now() + 36e5, email: 'garcia@valentinoperu.com'}; return entrar(); }, login: () => login(), recargar: () => cargar(true), rpc, toast, dialog, esc, IC, rol: () => ROL};
+  window.PANEL = {entrar: () => { S = S || {at: 'demo', rt: 'demo', exp: Date.now() + 36e5, email: 'garcia@valentinoperu.com'}; return entrar(); }, login: () => login(), recargar: () => cargar(true), rpc, toast, dialog, esc, IC, rol: () => ROL, db: DB, token: () => S && S.at, quien: () => ((S && S.email) || '').split('@')[0]};
   if (DEMO && DEMO.manual) return;
   load(); if (S) entrar().catch(() => {}); else login();
 })();

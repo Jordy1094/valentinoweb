@@ -1,0 +1,16 @@
+{
+  "name": "Valentino · Panel del consultorio",
+  "short_name": "Valentino",
+  "description": "Agenda, chat y avisos del consultorio Valentino",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0A1F1B",
+  "theme_color": "#0A1F1B",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
