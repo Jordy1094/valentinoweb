@@ -1,20 +1,23 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0A1F1B">
 <title>Valentino · Panel del consultorio</title>
-<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="panel.css"><link rel="stylesheet" href="ag.css"><link rel="stylesheet" href="p.css">
-</head><body class="pX agX">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="panel.css"><link rel="stylesheet" href="ag.css"><link rel="stylesheet" href="p.css"><link rel="stylesheet" href="d.css">
+</head><body class="pX agX out dA">
 <header class="pTop"><div class="brand"><b>VALENTINO</b><span>Panel del consultorio</span></div><div class="who" hidden><span class="dot"></span><span id="quien"></span><button class="lOut" data-salir>Salir</button></div></header>
-
-<section id="login" hidden><form class="lCard" autocomplete="on">
-  <div class="gEy">Solo personal del consultorio</div>
-  <h1><i>Hola,</i> entra al panel</h1>
-  <p>Entra con el correo y la clave que te dio el consultorio.</p>
-  <label>Correo<input name="correo" type="email" autocomplete="username" required></label>
-  <label>Clave<input name="clave" type="password" autocomplete="current-password" required minlength="6"></label>
-  <label class="lKeep"><input name="guardar" type="checkbox"><span>Mantener la sesión en este equipo (solo si nadie más lo usa)</span></label>
-  <p class="lErr" hidden></p>
-  <button class="gB pri" type="submit">Entrar</button>
-</form></section>
+<section id="login" hidden>
+  <div class="lSide" aria-hidden="true"><div class="lArch"><img src="../s/cut/top.webp" alt=""></div><div class="lBrand"><b>VALENTINO</b><span>Podología e inyectables</span></div><p class="lQuote">Tu agenda del día, <i>en un solo lugar.</i></p></div>
+  <form class="lCard" autocomplete="on">
+    <div class="gEy">Solo personal del consultorio</div>
+    <h1><i data-greet>Hola</i>, entra al panel</h1>
+    <p>Entra con el correo y la clave que te dio el consultorio.</p>
+    <label>Correo<input name="correo" type="email" autocomplete="username" required></label>
+    <label>Clave<span class="lPw"><input name="clave" type="password" autocomplete="current-password" required minlength="6"><button type="button" class="lEye" aria-label="Mostrar clave"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+    <label class="lKeep"><input name="guardar" type="checkbox"><span>Mantener la sesión en este equipo (solo si nadie más lo usa)</span></label>
+    <p class="lErr" hidden></p>
+    <button class="gB pri" type="submit">Entrar</button>
+    <p class="lFoot">¿Olvidaste tu clave? Pídele al jefe del consultorio que te asigne una nueva.</p>
+  </form>
+</section>
 
 <main id="app" hidden></main>
 

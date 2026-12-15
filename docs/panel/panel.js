@@ -21,7 +21,9 @@
   const store = () => (localStorage.getItem(KEY) ? localStorage : sessionStorage);
   const load = () => { try { S = JSON.parse(localStorage.getItem(KEY) || sessionStorage.getItem(KEY) || 'null'); } catch { S = null; } };
   const save = (s, keep) => { S = s; const st = keep === undefined ? store() : keep ? localStorage : sessionStorage; localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); if (s) st.setItem(KEY, JSON.stringify(s)); };
+  const DEMO = window.PDEMO;
   async function auth(grant, body) {
+    if (DEMO) return DEMO.auth(body);
     const r = await fetch(`${DB.url}/auth/v1/token?grant_type=${grant}`, {method: 'POST', headers: {apikey: DB.key, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(/invalid/i.test(j.error_description || j.msg || j.error || '') ? 'Correo o clave incorrectos.' : (j.error_description || j.msg || 'No se pudo entrar. Inténtalo otra vez.'));
@@ -29,6 +31,7 @@
   }
   async function refresh() { if (!S || !S.rt) throw new Error('sin sesión'); const n = await auth('refresh_token', {refresh_token: S.rt}); n.email = n.email || S.email; save(n); }
   async function rpc(fn, args, again) {
+    if (DEMO) return DEMO.rpc(fn, args);
     if (S && S.exp - Date.now() < 60e3) { try { await refresh(); } catch { return out(); } }
     const r = await fetch(`${DB.url}/rest/v1/rpc/${fn}`, {method: 'POST', headers: {apikey: DB.key, Authorization: 'Bearer ' + (S && S.at), 'Content-Type': 'application/json'}, body: JSON.stringify(args || {})});
     if (r.status === 401 && !again) { try { await refresh(); } catch { return out(); } return rpc(fn, args, true); }
@@ -37,7 +40,7 @@
     return j;
   }
   function out(msg) { save(null); stopAuto(); login(msg || 'Tu sesión terminó. Vuelve a entrar.'); throw new Error('sesión'); }
-  async function salir() { try { await fetch(`${DB.url}/auth/v1/logout`, {method: 'POST', headers: {apikey: DB.key, Authorization: 'Bearer ' + S.at}}); } catch { /* nada */ } save(null); stopAuto(); login(); }
+  async function salir() { if (DEMO) { save(null); stopAuto(); return login(); } try { await fetch(`${DB.url}/auth/v1/logout`, {method: 'POST', headers: {apikey: DB.key, Authorization: 'Bearer ' + S.at}}); } catch { /* nada */ } save(null); stopAuto(); login(); }
 
   /* ---------- fechas en hora de Lima ---------- */
   const TZ = 'America/Lima';
@@ -53,7 +56,9 @@
   const fmtCel = d => String(d || '').replace(/^(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3');
 
   /* ---------- datos ---------- */
-  let DIA = hoyISO(), C = [], P = [], SEL = null, FIL = 'todas', ROL = '';
+  let DIA = hoyISO(), C = [], P = [], SEM = [], SEL = null, FIL = 'todas', ROL = '';
+  const lunes = iso => { const d = new Date(iso + 'T12:00:00Z'); return addDays(iso, -((d.getUTCDay() + 6) % 7)); };
+  const nowMin = () => (DEMO && DEMO.now != null ? DEMO.now : minLima(new Date().toISOString()));
   const ST = {esp: 'Por llegar', lle: 'En consultorio', ate: 'Atendido', nov: 'No vino', can: 'Cancelada', rec: 'Rechazada', pen: 'Por aprobar'};
   const conv = r => {
     const dom = r.modalidad === 'domicilio';
@@ -93,11 +98,41 @@
     <dl class="gDl"><div><dt>Código</dt><dd>${esc(c.cod)}</dd></div><div><dt>DNI</dt><dd>${fmtDni(esc(c.dni))}${c.ok ? ' <em>✓ RENIEC</em>' : ''}</dd></div><div><dt>Celular</dt><dd>${fmtCel(esc(c.cel))}</dd></div><div><dt>Correo</dt><dd>${esc(c.mail) || '—'}</dd></div></dl>
     <div class="gTags">${alerts(c)}</div>${acts(c)}</div></div>`;
 
-  /* ---------- cabecera ---------- */
-  const stats = () => { const n = k => C.filter(c => c.st === k).length; return {esp: n('esp'), lle: n('lle'), ate: n('ate'), pen: P.length}; };
-  const head = () => { const s = stats(), es = DIA === hoyISO(), t = largo(DIA);
-    return `<div class="gHead"><div><div class="gEy">Agenda del consultorio</div><h1><button class="gNav" data-day="-1" aria-label="Día anterior">${IC.ar}</button><span>${es ? `<i>Hoy,</i> ${t.replace(/^[^ ]+ /, '')}` : `<i>${t.split(' ')[0].replace(',', '')},</i> ${t.replace(/^[^ ]+ /, '')}`}</span><button class="gNav r" data-day="1" aria-label="Día siguiente">${IC.ar}</button>${es ? '' : '<button class="gHoy" data-day="0">Ir a hoy</button>'}</h1></div>
-    <div class="gKpi"><div><b>${s.esp}</b><span>por llegar</span></div><div class="y"><b>${s.lle}</b><span>en consultorio</span></div><div class="g"><b>${s.ate}</b><span>atendidos</span></div><div class="bl"><b>${s.pen}</b><span>domicilios por aprobar</span></div><button class="scanBtn" data-scan>${SCAN}Escanear QR</button></div></div>`; };
+  /* ---------- cabecera: fecha, reloj, números ---------- */
+  const stats = () => { const n = k => C.filter(c => c.st === k).length; return {esp: n('esp'), lle: n('lle'), ate: n('ate'), pen: P.length, tot: C.filter(c => !['can', 'rec'].includes(c.st)).length}; };
+  const reloj = () => { const m = nowMin(); return `<span class="ck"><i></i><b data-clock>${hm(m)}</b></span>`; };
+  const head = () => { const s = stats(), es = DIA === hoyISO(), t = largo(DIA), dn = t.split(' ')[0].replace(',', '');
+    return `<div class="gHead"><div class="gHl"><div class="gEy">Agenda del consultorio ${es ? reloj() : ''}</div><h1><button class="gNav" data-day="-1" aria-label="Día anterior">${IC.ar}</button><span>${es ? '<i>Hoy,</i>' : `<i>${dn},</i>`} ${t.replace(/^[^ ]+ /, '')}</span><button class="gNav r" data-day="1" aria-label="Día siguiente">${IC.ar}</button>${es ? '' : '<button class="gHoy" data-day="0">Ir a hoy</button>'}</h1></div>
+    <div class="gKpi"><div><b>${s.esp}</b><span>por llegar</span></div><div class="y"><b>${s.lle}</b><span>en consultorio</span></div><div class="g"><b>${s.ate}</b><span>atendidos</span></div><div class="bl"><b>${s.pen}</b><span>domicilios por aprobar</span></div><button class="scanBtn" data-scan>${SCAN}<span>Escanear QR</span></button></div></div>`; };
+
+  /* ---------- semana: 7 días con cuántas citas hay ---------- */
+  const semana = () => { if (!SEM.length) return ''; const h = hoyISO();
+    return `<div class="wk"><button class="wkA" data-wk="-7" aria-label="Semana anterior">${IC.ar}</button><div class="wkR">${SEM.map(d => { const n = d.citas || 0;
+      return `<button class="wkD${d.dia === DIA ? ' on' : ''}${d.dia === h ? ' hoy' : ''}${d.dia < h ? ' past' : ''}" data-go="${d.dia}"><span>${corto(d.dia).split(' ')[0]}</span><b>${+d.dia.slice(8)}</b><i>${[...Array(Math.min(n, 5))].map(() => '<s></s>').join('')}${d.pendientes ? '<s class="p"></s>' : ''}</i><em>${n ? n + (n === 1 ? ' cita' : ' citas') : 'libre'}</em></button>`; }).join('')}</div><button class="wkA r" data-wk="7" aria-label="Semana siguiente">${IC.ar}</button></div>`; };
+
+  /* ---------- quién está ahora / quién sigue ---------- */
+  const enMin = m => m < 1 ? 'ahora' : m < 60 ? `en ${m} min` : `en ${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + ' min' : ''}`;
+  const siguiente = () => { if (DIA !== hoyISO()) return '';
+    const now = nowMin(), dentro = C.find(c => c.st === 'lle'), sig = C.filter(c => c.st === 'esp').sort((a, b) => a.t - b.t)[0];
+    const card = (c, ey, extra, act) => `<div class="nx${ey === 'ahora' ? ' in' : ''}" data-c="${c.id}"><div class="nxI" style="background-image:url(${img(c)})"></div><div class="nxB"><span class="nxE">${ey === 'ahora' ? 'En consultorio ahora' : 'Siguiente paciente'}</span><b>${esc(c.n)}</b><small>${esc(c.s)} · ${hm(c.t)}</small>${extra}</div><div class="nxA">${act}</div></div>`;
+    const out = [];
+    if (dentro) out.push(card(dentro, 'ahora', `<span class="nxT">Llegó ${dentro.t <= now ? '' : 'antes de su hora'}</span>`, `<button class="gB pri" data-a="atendido">${IC.chk}Marcar atendido</button>`));
+    if (sig) { const f = sig.t - now; out.push(card(sig, 'sig', `<span class="nxT${f < 0 ? ' late' : ''}">${f < 0 ? `Con ${-f} min de retraso` : enMin(f)}</span>`, `<button class="gB pri" data-a="llego">${IC.in}Llegó</button>`)); }
+    if (!out.length) return C.length ? `<div class="nx done"><div class="nxB"><span class="nxE">Día completo</span><b>No quedan pacientes por llegar hoy</b><small>${stats().ate} atendidos de ${stats().tot}</small></div></div>` : '';
+    return `<div class="nxW">${out.join('')}</div>`; };
+
+  /* ---------- columna de resumen (pantallas grandes) ---------- */
+  const resumen = () => { const s = stats(), p = s.tot ? s.ate / s.tot : 0, R = 34, L = 2 * Math.PI * R;
+    const al = C.filter(c => ['esp', 'lle'].includes(c.st) && (!c.mail || !c.ok));
+    return `<aside class="sm"><div class="smR"><div class="gRing"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${R}" class="bg"/><circle cx="42" cy="42" r="${R}" class="fg" style="stroke-dasharray:${L};stroke-dashoffset:${L * (1 - p)}"/></svg><div><b>${s.ate}<small>/${s.tot}</small></b><span>atendidos</span></div></div><div><b>Resumen del día</b><span>${s.esp} por llegar · ${s.lle} en consultorio</span></div></div>
+      <div class="gBox"><h3>Domicilios por aprobar <span>${P.length}</span></h3>${P.map(c => `<button class="smP" data-pen="${c.id}"><img src="${img(c)}" alt=""><span><b>${esc(c.n)}</b><small>${cuando(c)}</small><small>${esc((c.dir || '').split(',').slice(-1)[0].trim())}</small></span></button>`).join('') || '<p class="gEmpty">No hay pedidos pendientes.</p>'}</div>
+      ${al.length ? `<div class="gBox"><h3>Atención</h3>${al.map(c => `<div class="gAl${c.ok ? '' : ' w'}"><i>!</i><span><b>${esc(c.n.split(' ')[0])} (${hs(c.t)})</b> ${!c.ok ? 'tiene el DNI sin comprobar: pide su DNI físico.' : 'no dejó correo: pídele la foto del pase o busca por DNI.'}</span></div>`).join('')}</div>` : ''}</aside>`; };
+
+  /* ---------- día sin citas ---------- */
+  const vacio = () => { const prox = SEM.find(d => d.dia > DIA && d.citas);
+    return `<div class="emp"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="18" y="26" width="84" height="76" rx="16" class="e1"/><path d="M18 50h84" class="e2"/><path d="M40 18v16M80 18v16" class="e2"/><path d="M60 86c-10-6-14-14-10-22 6 2 10 8 10 14 0-8 5-14 12-16 2 10-3 18-12 24z" class="e3"/></svg>
+      <b>Día libre</b><span>No hay citas para ${DIA === hoyISO() ? 'hoy' : 'el ' + largo(DIA)}.</span>
+      <div class="gActs">${prox ? `<button class="gB pri" data-go="${prox.dia}">Ver ${corto(prox.dia)} · ${prox.citas} ${prox.citas === 1 ? 'cita' : 'citas'}</button>` : ''}${DIA !== hoyISO() ? '<button class="gB" data-day="0">Ir a hoy</button>' : ''}</div></div>`; };
 
   /* ---------- vista Lista y ficha ---------- */
   const FL = [['todas', 'Todas'], ['esp', 'Por llegar'], ['lle', 'En consultorio'], ['ate', 'Atendidos'], ['pen', 'Domicilios']];
@@ -107,28 +142,33 @@
     const cnt = k => k === 'todas' ? C.length : k === 'pen' ? P.length : C.filter(c => c.st === k).length;
     if (!list.find(c => c.id === SEL)) SEL = (list.find(c => ['lle', 'esp', 'pen'].includes(c.st)) || list[0] || {}).id;
     const sel = find(SEL);
-    const vacio = FIL === 'pen' ? 'No hay domicilios por aprobar.' : FIL === 'todas' ? 'No hay citas este día.' : 'Nada en esta lista.';
-    return head() + `<div class="g2Fil" role="tablist">${FL.map(([k, l]) => `<button role="tab" data-f="${k}" aria-selected="${FIL === k}">${l}<span>${cnt(k)}</span></button>`).join('')}<i class="g2Pill"></i></div>
-      <div class="g2"><div class="g2List">${list.map(c => `<button class="g2Row s-${c.st}${c.id === SEL ? ' on' : ''}" data-c="${c.id}" data-sel><span class="g2T"><b>${c.dia === DIA ? hs(c.t) : corto(c.dia)}</b><small>${c.dia === DIA ? hm(c.t).slice(-5) : hm(c.t)}</small></span>
-        <span class="g2Av g-${c.g}">${ini(c.n)}</span><span class="g2N"><b>${esc(c.n)}</b><small>${esc(c.s)}${c.dom && c.dir ? ' · ' + esc(c.dir.split(',').slice(-1)[0].trim()) : ''}</small></span>${tag(c)}</button>`).join('') || `<p class="gEmpty">${vacio}</p>`}</div>
-      <div class="g2Det">${sel ? ficha(sel) : '<p class="gEmpty">Elige una cita de la lista para ver su ficha.</p>'}</div></div>
+    const nada = !list.length && FIL === 'todas';
+    const msg = FIL === 'pen' ? 'No hay domicilios por aprobar.' : 'Nada en esta lista.';
+    return head() + semana() + siguiente() + `<div class="g2Fil" role="tablist">${FL.map(([k, l]) => `<button role="tab" data-f="${k}" aria-selected="${FIL === k}">${l}<span>${cnt(k)}</span></button>`).join('')}<i class="g2Pill"></i></div>
+      <div class="g2${nada ? ' none' : ''}"><div class="g2List">${nada ? vacio() : list.map(c => `<button class="g2Row s-${c.st}${c.id === SEL ? ' on' : ''}" data-c="${c.id}" data-sel><span class="g2T"><b>${c.dia === DIA ? hs(c.t) : corto(c.dia)}</b><small>${c.dia === DIA ? hm(c.t).slice(-5) : hm(c.t)}</small></span>
+        <span class="g2Av g-${c.g}">${ini(c.n)}</span><span class="g2N"><b>${esc(c.n)}</b><small>${esc(c.s)}${c.dom && c.dir ? ' · ' + esc(c.dir.split(',').slice(-1)[0].trim()) : ''}</small></span>${tag(c)}</button>`).join('') || `<p class="gEmpty">${msg}</p>`}</div>
+      <div class="g2Det">${sel ? ficha(sel) : `<div class="gF ghost"><div class="gFb"><b>La ficha aparece aquí</b><span>Cuando haya citas, toca una de la lista para ver sus datos y acciones.</span></div></div>`}</div>${resumen()}</div>
       <p class="gUpd">Se actualiza solo cada minuto · <button data-reload>Actualizar ahora</button></p>`;
   }
   function render(anim) {
-    const app = $('#app'); app.className = 'v2'; app.innerHTML = vista(); pill(false);
-    if (anim && G) { G.from($$('.gKpi > div, .gKpi > button', app), {opacity: 0, y: 12, stagger: .05, duration: .6, ease: 'expo.out'}); G.from('.g2Row', {opacity: 0, y: 14, stagger: .04, duration: .55, ease: 'expo.out'}); G.from('.g2Det .gF', {opacity: 0, x: 24, duration: .7, ease: 'expo.out', delay: .1}); }
+    const app = $('#app'); app.className = 'v2'; app.innerHTML = vista(); pill(false); navMark();
+    if (anim && G) { G.from($$('.gKpi > div, .gKpi > button', app), {opacity: 0, y: 12, stagger: .05, duration: .6, ease: 'expo.out'}); G.from('.wkD', {opacity: 0, y: 10, stagger: .03, duration: .5, ease: 'expo.out'}); G.from('.nx', {opacity: 0, y: 16, stagger: .08, duration: .7, ease: 'expo.out'});
+      G.from('.g2Row, .emp', {opacity: 0, y: 14, stagger: .04, duration: .55, ease: 'expo.out'}); G.from('.g2Det .gF, .sm > *', {opacity: 0, x: 24, stagger: .06, duration: .7, ease: 'expo.out', delay: .1}); G.from('.gRing .fg', {strokeDashoffset: 2 * Math.PI * 34, duration: 1.4, ease: 'expo.out'}); }
   }
   function pill(anim) { const on = $('.g2Fil [aria-selected=true]'), p = $('.g2Pill'); if (!on || !p || !G) return; const r = on.getBoundingClientRect(), pr = on.parentNode.getBoundingClientRect();
     (anim ? G.to : G.set)(p, {x: r.left - pr.left + on.parentNode.scrollLeft, width: r.width, duration: .5, ease: 'expo.out'}); }
+  function navMark() { $$('.nav [data-nav]').forEach(b => { const k = b.dataset.nav; b.setAttribute('aria-current', (k === 'pen' ? FIL === 'pen' : k === 'todas' ? FIL !== 'pen' : false) ? 'page' : 'false'); });
+    const pn = $('.nav [data-nav=pen] em'); if (pn) { pn.textContent = P.length || ''; pn.hidden = !P.length; } }
 
   async function cargar(anim) {
-    const d = await rpc('panel_dia', {p_fecha: DIA});
-    C = (d.citas || []).map(conv); P = (d.pendientes || []).map(conv);
+    const [d, w] = await Promise.all([rpc('panel_dia', {p_fecha: DIA}), rpc('panel_semana', {p_desde: lunes(DIA)}).catch(e => { if (e.message === 'sesión') throw e; return []; })]);
+    C = (d.citas || []).map(conv); P = (d.pendientes || []).map(conv); SEM = Array.isArray(w) ? w : [];
     const dr = $('.gDr'); if (dr) { const c = find(dr.dataset.c); if (c) $('.gF', dr).outerHTML = ficha(c); }
     render(anim);
   }
-  let auto = 0; const startAuto = () => { stopAuto(); auto = setInterval(() => { if (!document.hidden && !$('.gDlg') && !$('.scan')) cargar(false).catch(() => {}); }, 60e3); };
-  function stopAuto() { clearInterval(auto); }
+  let auto = 0, tick = 0; const startAuto = () => { stopAuto(); auto = setInterval(() => { if (!document.hidden && !$('.gDlg') && !$('.scan')) cargar(false).catch(() => {}); }, 60e3);
+    tick = setInterval(() => { const c = $('[data-clock]'); if (c) c.textContent = hm(nowMin()); }, 15e3); };
+  function stopAuto() { clearInterval(auto); clearInterval(tick); }
 
   /* ---------- cajón (celular) ---------- */
   function drawer(id) {
@@ -188,6 +228,10 @@
     if (t.closest('[data-scan]')) return scanner();
     if (t.closest('[data-salir]')) return salir();
     if (t.closest('[data-reload]')) return cargar(false).then(() => toast('Agenda actualizada')).catch(er => er.message !== 'sesión' && toast(er.message, 'bad'));
+    const go = t.closest('[data-go]'); if (go) { DIA = go.dataset.go; SEL = null; FIL = 'todas'; return cargar(true).catch(er => er.message !== 'sesión' && toast(er.message, 'bad')); }
+    const wk = t.closest('[data-wk]'); if (wk) { DIA = addDays(lunes(DIA), +wk.dataset.wk); SEL = null; return cargar(true).catch(er => er.message !== 'sesión' && toast(er.message, 'bad')); }
+    const pe = t.closest('[data-pen]'); if (pe) { FIL = 'pen'; SEL = pe.dataset.pen; render(false); if (innerWidth < 860) drawer(SEL); return; }
+    const nv = t.closest('[data-nav]'); if (nv) { const k = nv.dataset.nav; if (k === 'scan') return scanner(); if (k === 'buscar') { scanner(); const b = $('.scan [data-k=tipo]'); if (b) b.click(); return; } if (k === 'salir') return salir(); FIL = k; SEL = null; render(true); scrollTo({top: 0, behavior: 'smooth'}); return; }
     const dy = t.closest('[data-day]'); if (dy) { const n = +dy.dataset.day; DIA = n ? addDays(DIA, n) : hoyISO(); SEL = null; return cargar(true).catch(er => er.message !== 'sesión' && toast(er.message, 'bad')); }
     const a = t.closest('[data-a]'); if (a && !a.closest('.scan')) { const host = a.closest('[data-c]'); if (host) act(host.dataset.c, a.dataset.a, a); return; }
     const s = t.closest('[data-sel]'); if (s) { SEL = s.dataset.c; if (innerWidth < 860) return drawer(SEL); $$('.g2Row').forEach(r => r.classList.toggle('on', r === s)); const det = $('.g2Det'), c = find(SEL);
@@ -239,12 +283,20 @@
 
   /* ---------- entrar ---------- */
   function login(msg) {
-    closeDr(true); $('#app').hidden = true; $('#app').innerHTML = ''; $('.who').hidden = true;
+    closeDr(true); document.body.classList.remove('in'); document.body.classList.add('out'); $('#app').hidden = true; $('#app').innerHTML = ''; $('.who').hidden = true;
     const L = $('#login'); L.hidden = false; $('.lErr', L).textContent = msg || ''; $('.lErr', L).hidden = !msg; $('button', L).disabled = false;
-    if (G) G.from($$('.lCard > *', L), {opacity: 0, y: 14, stagger: .05, duration: .6, ease: 'expo.out'});
+    lHora(); if (G) { G.from($$('.lCard > *, .lSide > *, .lTop > *', L), {opacity: 0, y: 16, stagger: .05, duration: .7, ease: 'expo.out'}); aurora(); }
   }
+  /* reloj y saludo de la entrada */
+  function lHora() { const m = nowMin(), h = Math.floor(m / 60), g = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+    $$('[data-greet]').forEach(e => e.textContent = g); $$('[data-lclock]').forEach(e => e.textContent = hm(m)); $$('[data-ldate]').forEach(e => e.textContent = largo(hoyISO())); }
+  setInterval(() => { if (!$('#login').hidden) lHora(); }, 15e3);
+  /* luces que se mueven lento detrás (con JavaScript, no CSS) */
+  let aurOn = false;
+  function aurora() { if (aurOn || !G) return; aurOn = true;
+    $$('.aur i').forEach((b, k) => { const go = () => G.to(b, {xPercent: G.utils.random(-30, 30), yPercent: G.utils.random(-25, 25), scale: G.utils.random(.85, 1.25), duration: G.utils.random(7, 11), ease: 'sine.inOut', onComplete: go}); go(); }); }
   async function entrar() {
-    $('#login').hidden = true; const app = $('#app'); app.hidden = false; app.innerHTML = '<p class="gEmpty">Cargando la agenda…</p>';
+    document.body.classList.add('in'); document.body.classList.remove('out'); $('#login').hidden = true; const app = $('#app'); app.hidden = false; app.innerHTML = '<p class="gEmpty">Cargando la agenda…</p>';
     ROL = await rpc('panel_yo');
     $('.who').hidden = false; $('#quien').textContent = (S.email || '').split('@')[0] + (ROL ? ' · ' + ROL : '');
     DIA = hoyISO(); await cargar(true); startAuto();
@@ -254,5 +306,8 @@
     try { const s = await auth('password', {email: f.correo.value.trim(), password: f.clave.value}); save(s, f.guardar.checked); f.clave.value = ''; await entrar(); }
     catch (x) { if (x.message !== 'sesión') { er.textContent = x.message; er.hidden = false; } b.disabled = false; }
   };
+  const eye = $('.lEye'); if (eye) eye.onclick = () => { const i = $('#login [name=clave]'), v = i.type === 'password'; i.type = v ? 'text' : 'password'; eye.setAttribute('aria-label', v ? 'Ocultar clave' : 'Mostrar clave'); eye.classList.toggle('on', v); };
+  window.PANEL = {entrar: () => { S = S || {at: 'demo', rt: 'demo', exp: Date.now() + 36e5, email: 'garcia@valentinoperu.com'}; return entrar(); }, login: () => login(), recargar: () => cargar(true)};
+  if (DEMO && DEMO.manual) return;
   load(); if (S) entrar().catch(() => {}); else login();
 })();
