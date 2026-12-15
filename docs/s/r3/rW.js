@@ -16,9 +16,10 @@ window.RW = (host, v) => {
   const hrs = (k, sid = st.svc) => { if (st.mod === 'dom') return DOMH; const end = [0, 6].includes(R.dt(k).getDay()) ? 20 * 60 : 21 * 60, out = [];
     for (let m = 17 * 60; m + DUR(sid) <= end; m += 30) out.push(R.p2(Math.floor(m / 60)) + ':' + R.p2(m % 60)); return out; };
   const hm = h => { const x = +h.slice(0, 2); return (x > 12 ? x - 12 : x) + ':' + h.slice(3, 5) + ' ' + (x < 12 ? 'a. m.' : 'p. m.'); };
-  const tk = (k, sid) => { if (st.mod === 'dom') return []; const O = DB.occ[k] || []; return hrs(k, sid).filter(h => { const m = +h.slice(0, 2) * 60 + +h.slice(3, 5), e = m + DUR(sid); return O.some(([a, b]) => m < b && a < e); }); };
-  const free = (k, sid = st.svc) => { const d = R.dt(k); d.setHours(0, 0, 0, 0); if (d <= R.today || (R.HOL[k] && st.mod !== 'dom')) return 0; return hrs(k, sid).length - tk(k, sid).length; };
-  const dayInfo = d => { const k = R.key(d), hol = R.HOL[k]; if (d <= R.today) return {k, past: 1, n: 0}; if (hol) return {k, hol, n: st.mod === 'dom' ? free(k) : 0}; return {k, n: free(k)}; };
+  const pronto = (k, h) => { if (k !== R.key(new Date())) return false; const n = new Date(); return +h.slice(0, 2) * 60 + +h.slice(3, 5) < n.getHours() * 60 + n.getMinutes() + 60; };
+  const tk = (k, sid) => { if (st.mod === 'dom') return DOMH.filter(h => pronto(k, h)); const O = DB.occ[k] || []; return hrs(k, sid).filter(h => { if (pronto(k, h)) return true; const m = +h.slice(0, 2) * 60 + +h.slice(3, 5), e = m + DUR(sid); return O.some(([a, b]) => m < b && a < e); }); };
+  const free = (k, sid = st.svc) => { const d = R.dt(k); d.setHours(0, 0, 0, 0); if (d < R.today || (R.HOL[k] && st.mod !== 'dom')) return 0; return hrs(k, sid).length - tk(k, sid).length; };
+  const dayInfo = d => { const k = R.key(d), hol = R.HOL[k]; if (d < R.today) return {k, past: 1, n: 0}; if (hol) return {k, hol, n: st.mod === 'dom' ? free(k) : 0}; return {k, n: free(k)}; };
   const short = k => { const d = R.dt(k); return R.DS[d.getDay()].slice(0, 3) + ' ' + d.getDate() + ' ' + MS[d.getMonth()]; };
   const m0 = new Date(R.today.getFullYear(), R.today.getMonth(), 1); let mo = new Date(m0);
   const monthCells = (cell) => { const y = mo.getFullYear(), m = mo.getMonth(), n = new Date(y, m + 1, 0).getDate(), off = (new Date(y, m, 1).getDay() + 6) % 7;
@@ -53,7 +54,7 @@ window.RW = (host, v) => {
   function rollN(el, n) { if (el.textContent === String(n)) return; const up = +el.textContent < n; el.textContent = n; G.fromTo(el, {yPercent: up ? 100 : -100, opacity: 0}, {yPercent: 0, opacity: 1, duration: .5, ease: 'expo.out'}); }
   function counts(anim = true) { cards.forEach(c => { const sid = c.dataset.sid, d = $('.d', c);
       if (st.mod === 'dom') { d.textContent = 'a pedido'; d.className = 'd cnt'; } else if (st.day) { const n = free(st.day, sid); d.textContent = n ? n + (n === 1 ? ' libre' : ' libres') : 'Lleno'; d.className = 'd cnt' + (n ? '' : ' z'); } else { d.textContent = d.dataset.t; d.className = 'd'; }
-      if (c.dataset.sid === st.svc) { let n = 0; if (st.day) n = free(st.day, sid); else for (let i = 1; i <= 7; i++) { const x = new Date(R.today); x.setDate(x.getDate() + i); n += free(R.key(x), sid); }
+      if (c.dataset.sid === st.svc) { let n = 0; if (st.day) n = free(st.day, sid); else for (let i = 0; i <= 7; i++) { const x = new Date(R.today); x.setDate(x.getDate() + i); n += free(R.key(x), sid); }
         $('.fr', c).style.visibility = st.mod === 'dom' ? 'hidden' : ''; const b = $('.fr b', c); b.classList.toggle('z', !n); rollN($('.c', b), n); $('.frT', c).textContent = st.day ? (n === 1 ? 'horario libre · ' : 'horarios libres · ') + short(st.day) : 'horarios libres esta semana';
         const sb = $('.stub', c); if (st.time) { sb.textContent = hm(st.time); G.to(sb, {opacity: 1, duration: .3}); } else G.set(sb, {opacity: 0}); } }); }
   SI.addEventListener('click', e => { const c = e.target.closest('.rbCard'); if (!c || c.dataset.sid === st.svc) return; st.svc = c.dataset.sid;
