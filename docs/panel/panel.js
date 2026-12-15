@@ -76,15 +76,19 @@
   const grp = {p: 'Podología', i: 'Inyectables', d: 'Domicilio'};
   const cuando = c => (c.dia === hoyISO() ? 'Hoy, ' : c.dia === addDays(hoyISO(), 1) ? 'Mañana, ' : corto(c.dia).replace(/^./, x => x.toUpperCase()) + ', ') + hm(c.t);
 
+  /* ---------- botones que explican lo que hacen ---------- */
+  const AYUDA = {llego: 'Toca cuando el paciente entre', atendido: 'Toca al terminar la atención', aprobar: 'Le llega un correo confirmando', rechazar: 'Le llega un correo amable',
+    no_vino: 'Queda como falta. No se envía correo', cancelar: 'Libera la hora y le avisa', rep: 'Bloquea su DNI y celular', scan: 'Lee el QR del pase del paciente'};
+  const dbtn = (a, txt, h, cls, ic, attr) => `<button class="gB dB ${cls || ''}" ${attr || `data-a="${a}"`}><span class="gI">${ic ? IC[ic] : ''}</span><span class="gT"><b>${txt}</b>${h ? `<small>${h}</small>` : ''}</span></button>`;
   /* ---------- ficha ---------- */
   const acts = c => {
-    const b = (a, txt, cls, ic) => `<button class="gB ${cls || ''}" data-a="${a}">${ic ? IC[ic] : ''}${txt}</button>`;
+    const b = (a, txt, cls, ic, h) => dbtn(a, txt, h || AYUDA[a], cls, ic);
     let main = '';
     if (c.st === 'pen') main = b('aprobar', 'Aprobar visita', 'pri', 'chk') + b('rechazar', 'Rechazar', 'no', 'x');
-    else if (c.st === 'esp') main = b('llego', c.dom ? 'Ya llegamos' : 'Llegó', 'pri', 'in') + b('atendido', 'Atendido', '', 'chk');
+    else if (c.st === 'esp') main = b('llego', c.dom ? 'Ya llegamos' : 'Llegó', 'pri', 'in', c.dom ? 'Toca al llegar a su casa' : '') + b('atendido', 'Atendido', '', 'chk');
     else if (c.st === 'lle') main = b('atendido', 'Marcar atendido', 'pri', 'chk');
-    const sec = ['esp', 'lle', 'pen'].includes(c.st) ? `<div class="gSec">${c.st === 'esp' ? `<button data-a="no_vino">${IC.gh}No vino</button>` : ''}${c.st !== 'pen' ? `<button data-a="cancelar">${IC.x}Cancelar cita</button>` : ''}<button class="rep" data-a="rep">${IC.fl}Reportar fraude</button></div>`
-      : `<div class="gSec"><button class="rep" data-a="rep">${IC.fl}Reportar fraude</button></div>`;
+    const sb = (a, ic, txt, cls) => `<button class="${cls || ''}" data-a="${a}"><span class="gI">${IC[ic]}</span><span class="gT"><b>${txt}</b><small>${AYUDA[a]}</small></span></button>`;
+    const sec = `<div class="gSec"><p class="gSecT">Otras acciones</p>${c.st === 'esp' ? sb('no_vino', 'gh', 'No vino') : ''}${['esp', 'lle'].includes(c.st) ? sb('cancelar', 'x', 'Cancelar cita') : ''}${sb('rep', 'fl', 'Reportar fraude', 'rep')}</div>`;
     return `<div class="gActs big">${main}</div>${sec}`;
   };
   const pasos = c => { const i = {esp: 0, pen: 0, lle: 1, ate: 2}[c.st]; if (i === undefined) return ''; const L = c.dom ? ['Pidió visita', c.st === 'pen' ? 'Por aprobar' : 'Aprobada', 'Atendido'] : ['Reservó', 'Llegó', 'Atendido']; const j = c.dom && c.st === 'esp' ? 1 : i;
@@ -103,7 +107,7 @@
   const reloj = () => { const m = nowMin(); return `<span class="ck"><i></i><b data-clock>${hm(m)}</b></span>`; };
   const head = () => { const s = stats(), es = DIA === hoyISO(), t = largo(DIA), dn = t.split(' ')[0].replace(',', '');
     return `<div class="gHead"><div class="gHl"><div class="gEy">Agenda del consultorio ${es ? reloj() : ''}</div><h1><button class="gNav" data-day="-1" aria-label="Día anterior">${IC.ar}</button><span>${es ? '<i>Hoy,</i>' : `<i>${dn},</i>`} ${t.replace(/^[^ ]+ /, '')}</span><button class="gNav r" data-day="1" aria-label="Día siguiente">${IC.ar}</button>${es ? '' : '<button class="gHoy" data-day="0">Ir a hoy</button>'}</h1></div>
-    <div class="gKpi"><div><b>${s.esp}</b><span>por llegar</span></div><div class="y"><b>${s.lle}</b><span>en consultorio</span></div><div class="g"><b>${s.ate}</b><span>atendidos</span></div><div class="bl"><b>${s.pen}</b><span>domicilios por aprobar</span></div><button class="scanBtn" data-scan>${SCAN}<span>Escanear QR</span></button></div></div>`; };
+    <div class="gKpi"><div><b>${s.esp}</b><span>por llegar</span></div><div class="y"><b>${s.lle}</b><span>en consultorio</span></div><div class="g"><b>${s.ate}</b><span>atendidos</span></div><div class="bl"><b>${s.pen}</b><span>domicilios por aprobar</span></div><button class="scanBtn dB" data-scan><span class="gI">${SCAN}</span><span class="gT"><b>Escanear QR</b><small>${AYUDA.scan}</small></span></button></div></div>`; };
 
   /* ---------- semana: 7 días con cuántas citas hay ---------- */
   const semana = () => { if (!SEM.length) return ''; const h = hoyISO();
@@ -116,8 +120,8 @@
     const now = nowMin(), dentro = C.find(c => c.st === 'lle'), sig = C.filter(c => c.st === 'esp').sort((a, b) => a.t - b.t)[0];
     const card = (c, ey, extra, act) => `<div class="nx${ey === 'ahora' ? ' in' : ''}" data-c="${c.id}"><div class="nxI" style="background-image:url(${img(c)})"></div><div class="nxB"><span class="nxE">${ey === 'ahora' ? 'En consultorio ahora' : 'Siguiente paciente'}</span><b>${esc(c.n)}</b><small>${esc(c.s)} · ${hm(c.t)}</small>${extra}</div><div class="nxA">${act}</div></div>`;
     const out = [];
-    if (dentro) out.push(card(dentro, 'ahora', `<span class="nxT">Llegó ${dentro.t <= now ? '' : 'antes de su hora'}</span>`, `<button class="gB pri" data-a="atendido">${IC.chk}Marcar atendido</button>`));
-    if (sig) { const f = sig.t - now; out.push(card(sig, 'sig', `<span class="nxT${f < 0 ? ' late' : ''}">${f < 0 ? `Con ${-f} min de retraso` : enMin(f)}</span>`, `<button class="gB pri" data-a="llego">${IC.in}Llegó</button>`)); }
+    if (dentro) out.push(card(dentro, 'ahora', `<span class="nxT">Llegó ${dentro.t <= now ? '' : 'antes de su hora'}</span>`, dbtn('atendido', 'Marcar atendido', AYUDA.atendido, 'pri', 'chk')));
+    if (sig) { const f = sig.t - now; out.push(card(sig, 'sig', `<span class="nxT${f < 0 ? ' late' : ''}">${f < 0 ? `Con ${-f} min de retraso` : enMin(f)}</span>`, dbtn('llego', 'Llegó', AYUDA.llego, 'pri', 'in'))); }
     if (!out.length) return C.length ? `<div class="nx done"><div class="nxB"><span class="nxE">Día completo</span><b>No quedan pacientes por llegar hoy</b><small>${stats().ate} atendidos de ${stats().tot}</small></div></div>` : '';
     return `<div class="nxW">${out.join('')}</div>`; };
 
@@ -302,7 +306,7 @@
     DIA = hoyISO(); await cargar(true); startAuto();
   }
   $('#login form').onsubmit = async e => {
-    e.preventDefault(); const f = e.target, b = $('button', f), er = $('.lErr', f); b.disabled = true; er.hidden = true;
+    e.preventDefault(); const f = e.target, b = $('[type=submit]', f), er = $('.lErr', f); b.disabled = true; er.hidden = true;
     try { const s = await auth('password', {email: f.correo.value.trim(), password: f.clave.value}); save(s, f.guardar.checked); f.clave.value = ''; await entrar(); }
     catch (x) { if (x.message !== 'sesión') { er.textContent = x.message; er.hidden = false; } b.disabled = false; }
   };

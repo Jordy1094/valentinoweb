@@ -1,0 +1,122 @@
+/* ===== Entrada: video del consultorio de fondo + sello que gira ===== */
+body.dA .lSide{background:#06231E;justify-content:flex-start}
+.lVid{position:absolute;inset:0;overflow:hidden;z-index:0}
+.lVid video,.lVid i{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;background-size:cover;background-position:center;filter:saturate(.85) blur(1.5px)}
+.lVid video{opacity:0}.lVid.hasV video{opacity:1}.lVid.hasV i{display:none}
+.lVid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,30,25,.9) 0%,rgba(6,45,38,.62) 45%,rgba(4,30,25,.88) 100%),radial-gradient(60% 50% at 50% 68%,rgba(231,204,124,.16),transparent 70%)}
+.vNote{position:absolute;z-index:2;right:14px;bottom:12px;font:700 10.5px var(--fB,Manrope);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75);background:rgba(0,0,0,.35);padding:5px 9px;border-radius:99px;font-style:normal}
+.lSeal{position:absolute;z-index:1;left:50%;bottom:clamp(28px,7vh,80px);width:clamp(210px,min(30vw,46vh),420px);aspect-ratio:1;transform:translateX(-50%);cursor:grab;touch-action:pan-y;filter:drop-shadow(0 24px 40px rgba(0,0,0,.45))}
+.lSeal.grab{cursor:grabbing}.lSeal .coin,.lSeal svg{width:100%;height:100%;display:block}
+body.dA .lBrand,body.dA .lQuote{z-index:2}
+@media (max-width:900px){.lSeal{left:auto;right:4%;bottom:50%;transform:translateY(50%);width:min(40vw,190px)}body.dA .lQuote{max-width:52%}.vNote{bottom:36px}}
+@media (max-width:900px) and (orientation:landscape) and (max-height:500px){.lSeal{right:auto;left:50%;bottom:18px;transform:translateX(-50%);width:min(36vh,170px)}.vNote{bottom:12px}}
+
+/* ===== Botones que explican lo que hacen ===== */
+.gB.dB,.scanBtn.dB{display:flex;align-items:center;gap:12px;text-align:left;line-height:1.2}
+.dB .gI{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(14,21,19,.07)}
+.dB.pri .gI,.scanBtn.dB .gI{background:rgba(255,255,255,.18)}.dB.no .gI{background:rgba(196,59,47,.12)}
+.dB .gI:empty{display:none}
+.dB .gI svg{width:19px;height:19px}
+.dB .gT{display:grid;gap:2px;min-width:0}
+body.agX .dB .gT b,body.agX .gKpi .scanBtn .gT b{font-weight:800;font-size:15px;white-space:normal;color:inherit}
+body.agX .dB .gT small,body.agX .gKpi .scanBtn .gT small{font-weight:600;font-size:12.5px;opacity:.82;white-space:normal;color:inherit}
+.gActs.big .gB.dB{justify-content:flex-start;min-width:200px;padding:12px 16px}
+.nxA .gB.dB{justify-content:flex-start;padding:10px 16px 10px 12px}
+.gKpi .scanBtn.dB{justify-content:flex-start;padding:12px 18px 12px 14px}
+.lCard .gB.lGo{height:auto;min-height:60px;justify-content:space-between;padding:10px 12px 10px 22px}
+.lGo .gT b{font-size:17px!important}
+
+/* otras acciones: lista clara con lo que hace cada una */
+.gSec{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;border-top:1px solid #E3E9E6;padding-top:12px}
+.gSecT{grid-column:1/-1;margin:0;font:800 11px var(--fB,Manrope);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+body.agX .gSec button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:14px;background:#F3F6F4;margin:0;line-height:1.2}
+.gSec button .gI{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff}
+.gSec button .gT{display:grid;gap:2px}.gSec button .gT b{font-size:14px;font-weight:800;color:var(--ink)}.gSec button .gT small{font-size:12px;font-weight:600;color:var(--mut)}
+body.agX .gSec .rep{background:#FDF0EE}.gSec .rep .gT b{color:var(--rd)}
+@media (max-width:760px){.gActs.big{flex-direction:column}.gActs.big .gB.dB{min-width:0;width:100%}}
+
+/* ===== Estilo 1 · Claro y directo (letra de sistema, píldoras) ===== */
+body.t1{--fH:Inter;--fB:Inter}
+body.t1 .gHead h1,body.t1 .gFn,body.t1 .gDlg h3,body.t1 .lCard h1,body.t1 .nxB b,body.t1 .emp b,body.t1 .lQuote{font-weight:700;letter-spacing:-.03em}
+body.t1 .gHead h1 i,body.t1 .lCard h1 i,body.t1 .lQuote i{font-style:normal;color:var(--em)}body.t1 .lQuote i{color:#E7CC7C}
+body.t1 .gHead h1{font-size:clamp(28px,3.6vw,44px)}body.t1 .nxB b{font-size:21px}body.t1 .gFn{font-size:24px}body.t1 .lCard h1{font-size:clamp(32px,3.4vw,46px);line-height:1.08}
+body.t1 .lQuote{font-size:clamp(28px,3vw,44px);line-height:1.08}
+body.t1 .gB.dB,body.t1 .scanBtn.dB{border-radius:999px}
+body.t1 .gSec button{border-radius:999px!important}
+
+/* ===== Estilo 2 · Grande y amable (letra redonda, botones grandes tipo tarjeta) ===== */
+body.t2{--fH:'Plus Jakarta Sans';--fB:'Plus Jakarta Sans'}
+body.t2 .gHead h1,body.t2 .gFn,body.t2 .gDlg h3,body.t2 .lCard h1,body.t2 .nxB b,body.t2 .emp b,body.t2 .lQuote{font-weight:800;letter-spacing:-.025em}
+body.t2 .gHead h1 i,body.t2 .lCard h1 i{font-style:normal;color:var(--em)}body.t2 .lQuote i{font-style:normal}
+body.t2 .gHead h1{font-size:clamp(28px,3.6vw,44px)}body.t2 .nxB b{font-size:21px}body.t2 .gFn{font-size:25px}body.t2 .lCard h1{font-size:clamp(32px,3.4vw,46px);line-height:1.1}
+body.t2 .lQuote{font-size:clamp(28px,3vw,44px);line-height:1.1}
+body.t2 .gB.dB,body.t2 .scanBtn.dB{border-radius:18px;min-height:64px}
+body.t2 .dB .gI{width:44px;height:44px;border-radius:13px}
+body.agX.t2 .dB .gT b,body.agX.t2 .gKpi .scanBtn .gT b{font-size:17px}body.agX.t2 .dB .gT small,body.agX.t2 .gKpi .scanBtn .gT small{font-size:13.5px}
+body.t2 .gSec{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+body.agX.t2 .gSec button{flex-direction:column;align-items:flex-start;padding:14px;border-radius:18px;min-height:110px}
+body.t2 .gSec button .gI{width:40px;height:40px;border-radius:12px}
+body.t2 .gSec button .gT b{font-size:15.5px}body.t2 .gSec button .gT small{font-size:13px}
+body.t2 .g2Row b{font-size:16px}body.t2 .g2Row small{font-size:13.5px}
+body.t2 .g2Fil button{font-size:14.5px;padding:11px 16px}
+
+/* ===== Estilo 3 · Elegante (títulos con serifa suave, detalles dorados) ===== */
+body.t3{--fH:Fraunces;--fB:Outfit}
+body.t3 .gHead h1,body.t3 .gFn,body.t3 .gDlg h3,body.t3 .lCard h1,body.t3 .nxB b,body.t3 .emp b,body.t3 .lQuote{font-weight:500;letter-spacing:-.02em}
+body.t3 .gHead h1{font-size:clamp(28px,3.8vw,46px)}body.t3 .nxB b{font-size:22px}body.t3 .lCard h1{font-size:clamp(32px,3.6vw,48px);line-height:1.05}
+body.t3 .lQuote{font-size:clamp(28px,3.2vw,46px);line-height:1.06}
+body.t3 .gB.dB.pri,body.t3 .scanBtn.dB{background:linear-gradient(135deg,#0F7563,#0A4F44);box-shadow:inset 0 0 0 1px rgba(231,204,124,.55),0 10px 24px rgba(10,79,68,.28)}
+body.t3 .dB.pri .gI,body.t3 .scanBtn.dB .gI{background:#E7CC7C;color:#0A2A24}
+body.t3 .gB.dB,body.t3 .scanBtn.dB{border-radius:16px}
+body.agX.t3 .dB.pri .gT small,body.agX.t3 .scanBtn.dB .gT small{color:#F1E2B5;opacity:1}
+body.t3 .gSecT{font-family:Fraunces;font-style:italic;text-transform:none;letter-spacing:0;font-size:15px;font-weight:500;color:var(--ink)}
+body.agX.t3 .gSec button{background:#fff;box-shadow:inset 0 0 0 1px #E6DDC4}
+body.t3 .gSec button .gI{background:#FBF5E6}
+/* tarjetas "ahora / siguiente": el botón va debajo para que el nombre se lea completo */
+@media (min-width:761px) and (max-width:1700px){.nx:not(.done){grid-template-columns:84px minmax(0,1fr)}.nx .nxA{grid-column:1/-1}.nx .nxA .gB.dB{width:100%}}
+.nxB b{white-space:normal;overflow:visible;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+body.t1 .gSec,body.t3 .gSec{grid-template-columns:1fr}
+body.agX .gSec button{white-space:normal;min-width:0}
+@media (max-width:900px) and (orientation:landscape) and (max-height:500px){.lSeal{position:relative;left:auto;right:auto;bottom:auto;transform:none;margin:6px auto 0;width:min(44vh,170px);order:3}}
+@media (min-width:2200px){body.dA .lSide{zoom:1}body.dA .lBrand,body.dA .lQuote{zoom:1.3}.lSeal{width:min(32vw,46vh,560px)}}
+/* sello 3D (igual que la página principal) */
+.lSeal{filter:none;width:clamp(260px,min(38vw,56vh),520px);bottom:clamp(0px,2vh,30px)}
+.lSeal canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lSeal .coin{position:absolute;inset:14%;display:none}.lSeal.nogl .coin{display:block}.lSeal.nogl canvas{display:none}
+@media (max-width:900px){.lSeal{width:min(50vw,240px);right:0}}
+@media (max-width:900px) and (orientation:landscape) and (max-height:500px){.lSeal{width:min(52vh,210px);margin:0 auto}}
+@media (min-width:2200px){.lSeal{width:min(36vw,56vh,680px)}}
+/* ELEGIDO: estilo 2 (Grande y amable) con la forma de botones del estilo 1 (píldora) */
+body.t2 .gB.dB,body.t2 .scanBtn.dB{border-radius:999px;min-height:62px;padding-left:10px}
+body.t2 .dB .gI{width:44px;height:44px;border-radius:50%}
+body.t2 .gSec{grid-template-columns:1fr}
+body.agX.t2 .gSec button{flex-direction:row;align-items:center;min-height:0;padding:10px 18px 10px 10px;border-radius:999px!important}
+body.t2 .gSec button .gI{width:40px;height:40px;border-radius:50%}
+body.t2 .lCard .gB.lGo{padding-left:24px}
+/* fondo nítido: sin desenfoque y con velo más suave */
+.lVid video,.lVid i{filter:saturate(1.02) contrast(1.03);inset:0;width:100%;height:100%}
+.lVid::after{background:linear-gradient(180deg,rgba(4,30,25,.86) 0%,rgba(4,30,25,.55) 30%,rgba(6,45,38,.18) 52%,rgba(4,30,25,.5) 78%,rgba(4,30,25,.82) 100%)}
+@media (max-width:900px) and (orientation:portrait),(max-width:600px){.lSeal{width:min(48vw,230px);right:-2%;left:auto;bottom:auto;top:50%;transform:translateY(-46%)}}
+/* firma VALENTINO (igual que la cabecera de la página principal) */
+.lBrand .firma{display:block;height:clamp(40px,4.4vw,64px);width:auto;overflow:visible;filter:drop-shadow(0 2px 10px rgba(0,0,0,.35))}
+.firma .t{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:104px}
+.firma .dp{fill:#5E4413;opacity:0}
+.firma .mn{stroke-dasharray:1100;stroke-dashoffset:1100;fill-opacity:0;fill:url(#fGreen);stroke:url(#fGold);stroke-width:7;paint-order:stroke;stroke-linejoin:round}
+.firma .sw{stroke-dasharray:1000;stroke-dashoffset:1000;fill:none;stroke:url(#fSw);stroke-width:4.5;stroke-linecap:round}
+.firma *{transition:none!important}
+@media (max-width:900px){.lBrand .firma{height:clamp(30px,8vw,44px)}}
+@media (min-width:2200px){.lBrand .firma{height:76px}}
+/* firma y frase centradas y alineadas al mismo eje del sello */
+body.dA .lSide{align-items:center;text-align:center}
+body.dA .lBrand{display:flex;justify-content:center;width:100%}
+body.dA .lQuote{max-width:16ch;margin:0 auto;text-align:center}
+@media (max-width:900px) and (orientation:portrait),(max-width:600px){
+  body.dA .lSide{height:auto;min-height:0;padding:22px 20px 56px;gap:10px}
+  body.dA .lQuote{max-width:18ch;font-size:clamp(22px,6.4vw,32px)}
+  .lSeal{position:relative;top:auto;right:auto;left:auto;bottom:auto;transform:none;margin:2px auto 0;width:min(46vw,200px)}
+  .vNote{bottom:40px}}
+/* firma más grande */
+.lBrand .firma{height:clamp(56px,6vw,92px)}
+@media (max-width:900px){.lBrand .firma{height:clamp(40px,11vw,58px)}}
+@media (min-width:2200px){.lBrand .firma{height:110px}}
+body.dA .lBrand{order:1}body.dA .lQuote{order:2}.lSeal{order:3}
