@@ -1,0 +1,19 @@
+/* Panel real: entrar, salir y detalles extra */
+#login{min-height:calc(100vh - 70px);display:grid;place-items:center;padding:24px 16px 60px;background:radial-gradient(120% 80% at 50% 0%,#E3EFEA 0%,#F3F5F2 60%)}
+.lCard{width:min(420px,100%);background:#fff;border-radius:28px;padding:30px 26px;box-shadow:0 30px 80px -30px rgba(10,31,27,.35);display:flex;flex-direction:column;gap:14px}
+.lCard h1{margin:0;font:400 40px/1.05 'Instrument Serif',serif}.lCard h1 i{color:var(--em)}
+.lCard>p{margin:0;font:600 14px/1.5 Manrope;color:var(--mut)}
+.lCard label{display:flex;flex-direction:column;gap:6px;font:700 13px Manrope;color:var(--ink)}
+.lCard input[type=email],.lCard input[type=password]{height:50px;border:1px solid #D6E0DB;border-radius:14px;padding:0 14px;font:600 16px Manrope;color:var(--ink);background:#FAFCFB}
+.lCard input:focus{outline:2px solid var(--em2);outline-offset:1px}
+.lCard .lKeep{flex-direction:row;align-items:flex-start;gap:10px;font-weight:600;color:var(--mut)}.lKeep input{margin-top:2px;width:18px;height:18px;accent-color:var(--em)}
+.lCard .gB{height:52px;justify-content:center;font-size:16px}
+.lErr,.gErr{margin:0;padding:10px 12px;border-radius:12px;background:#FCEDEC;color:var(--rd);font:700 13.5px/1.4 Manrope}
+.lErr[hidden],.gErr[hidden],#login[hidden],#app[hidden],.who[hidden]{display:none!important}
+.lOut{margin-left:8px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:20px;padding:5px 12px;font:700 12px Manrope;cursor:pointer}
+.gHoy{white-space:nowrap;flex:none;margin-left:6px;border:1px solid #D9E3DE;background:#fff;border-radius:20px;padding:7px 14px;font:700 13px Manrope;color:var(--em);cursor:pointer;align-self:center}
+.gUpd{margin:18px 0 0;font:600 12.5px Manrope;color:var(--mut)}.gUpd button{border:0;background:none;color:var(--em);font:700 12.5px Manrope;text-decoration:underline;cursor:pointer;padding:0}
+.gDir{color:var(--mut)}.gDir span{white-space:normal}
+.gB:disabled,.acts button:disabled{opacity:.55;pointer-events:none}
+.g-rec{background:#F4E4E2;color:#8C2A22}
+@media (max-width:520px){.pTop .who:not([hidden]){display:flex!important}.pTop .who #quien,.pTop .who .dot{display:none}.gHoy{padding:6px 10px;font-size:12px}}
