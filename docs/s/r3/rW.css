@@ -201,3 +201,7 @@
 .rbDomN{margin:14px 22px 0;padding:14px 16px;border-radius:16px;background:#FBF4E2;border:1px solid #EAD7A4;font:500 13px/1.5 Manrope;color:#5E4A1E}.rbDomN b{display:block;color:#3E3010;font-weight:800;margin-bottom:4px}.rbDomN[hidden]{display:none}.rbDomN .rbOk{padding:10px 0 0;color:#3E3010}
 .w3Ax.dm .w3P{width:6.4%;margin-left:-3.2%;font-size:12px}.w3Ax.dm .w3P .mm{display:none}@media (max-width:560px){.w3Ax.dm .w3P{font-size:10px;border-radius:7px}}
 .w3Ax:not(.dm) .w3P{width:9.4%;margin-left:-4.7%;font-size:12px}@media (max-width:560px){.w3Ax:not(.dm) .w3P{font-size:10px;border-radius:8px}}
+/* celulares angostos: la hora elegida no tapa el contador y las horas no se apretujan */
+@media (max-width:420px){.rbCard .stub{right:12px;bottom:56px}}
+@media (max-width:374px){.w3Ax:not(.dm) .w3P{font-size:9.5px;letter-spacing:-.03em;border-radius:7px;height:34px}.rbCard .fr{font-size:12px}}
+@media (max-width:560px){.w3Ax{margin:10px 7% 0}}
