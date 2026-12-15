@@ -120,3 +120,17 @@ body.dA .lQuote{max-width:16ch;margin:0 auto;text-align:center}
 @media (max-width:900px){.lBrand .firma{height:clamp(40px,11vw,58px)}}
 @media (min-width:2200px){.lBrand .firma{height:110px}}
 body.dA .lBrand{order:1}body.dA .lQuote{order:2}.lSeal{order:3}
+/* más aire entre cajas (pedido de Jordy) */
+.lCard{gap:22px}
+.lCard label{gap:10px}
+.lCard .lKeep{margin-top:2px}
+.lCard .gB.lGo{margin-top:6px}
+.scan p{margin-bottom:4px}
+.scan .alt{gap:12px;margin-top:14px}
+.scan .typed{gap:12px;margin-top:14px}
+.scan .out:not(:empty){margin-top:18px}
+.scan .res{padding:20px 18px}
+.scan .res .cName{margin-top:14px}
+.scan .res .cSub{margin-top:6px;line-height:1.55}
+.scan .res .gTags{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.scan .res .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
