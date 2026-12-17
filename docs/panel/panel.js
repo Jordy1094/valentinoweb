@@ -107,7 +107,7 @@
   const reloj = () => { const m = nowMin(); return `<span class="ck"><i></i><b data-clock>${hm(m)}</b></span>`; };
   const head = () => { const s = stats(), es = DIA === hoyISO(), t = largo(DIA), dn = t.split(' ')[0].replace(',', '');
     return `<div class="gHead"><div class="gHl"><div class="gEy">Agenda del consultorio ${es ? reloj() : ''}</div><h1><button class="gNav" data-day="-1" aria-label="Día anterior">${IC.ar}</button><span>${es ? '<i>Hoy,</i>' : `<i>${dn},</i>`} ${t.replace(/^[^ ]+ /, '')}</span><button class="gNav r" data-day="1" aria-label="Día siguiente">${IC.ar}</button>${es ? '' : '<button class="gHoy" data-day="0">Ir a hoy</button>'}</h1></div>
-    <div class="gKpi"><div><b>${s.esp}</b><span>por llegar</span></div><div class="y"><b>${s.lle}</b><span>en consultorio</span></div><div class="g"><b>${s.ate}</b><span>atendidos</span></div><div class="bl"><b>${s.pen}</b><span>domicilios por aprobar</span></div><button class="scanBtn dB" data-scan><span class="gI">${SCAN}</span><span class="gT"><b>Escanear QR</b><small>${AYUDA.scan}</small></span></button></div></div>`; };
+    <div class="gKpi"><div><b>${s.esp}</b><span>por llegar</span></div><div class="y"><b>${s.lle}</b><span>en consultorio</span></div><div class="g"><b>${s.ate}</b><span>atendidos</span></div><button class="bl${s.pen ? ' hot' : ''}" data-f="pen" aria-label="Ver domicilios por aprobar"><b>${s.pen}</b><span>domicilios por aprobar</span></button><button class="scanBtn dB" data-scan><span class="gI">${SCAN}</span><span class="gT"><b>Escanear QR</b><small>${AYUDA.scan}</small></span></button></div></div>`; };
 
   /* ---------- semana: 7 días con cuántas citas hay ---------- */
   const semana = () => { if (!SEM.length) return ''; const h = hoyISO();
@@ -148,7 +148,8 @@
     const sel = find(SEL);
     const nada = !list.length && FIL === 'todas';
     const msg = FIL === 'pen' ? 'No hay domicilios por aprobar.' : 'Nada en esta lista.';
-    return head() + semana() + siguiente() + `<div class="g2Fil" role="tablist">${FL.map(([k, l]) => `<button role="tab" data-f="${k}" aria-selected="${FIL === k}">${l}<span>${cnt(k)}</span></button>`).join('')}<i class="g2Pill"></i></div>
+    const aviso = P.length && FIL !== 'pen' ? `<button class="penBar" data-f="pen"><span class="pbI">${IC.hm}</span><span class="pbT"><b>${P.length === 1 ? '1 visita a domicilio espera tu respuesta' : P.length + ' visitas a domicilio esperan tu respuesta'}</b><small>${esc(P[0].n.split(' ')[0])} · ${cuando(P[0])}${P.length > 1 ? ' y más' : ''}</small></span><span class="pbG">Revisar</span></button>` : '';
+    return head() + semana() + aviso + siguiente() + `<div class="g2Fil" role="tablist">${FL.map(([k, l]) => `<button role="tab" data-f="${k}" aria-selected="${FIL === k}">${l}<span>${cnt(k)}</span></button>`).join('')}<i class="g2Pill"></i></div>
       <div class="g2${nada ? ' none' : ''}"><div class="g2List">${nada ? vacio() : list.map(c => `<button class="g2Row s-${c.st}${c.id === SEL ? ' on' : ''}" data-c="${c.id}" data-sel><span class="g2T"><b>${c.dia === DIA ? hs(c.t) : corto(c.dia)}</b><small>${c.dia === DIA ? hm(c.t).slice(-5) : hm(c.t)}</small></span>
         <span class="g2Av g-${c.g}">${ini(c.n)}</span><span class="g2N"><b>${esc(c.n)}</b><small>${esc(c.s)}${c.dom && c.dir ? ' · ' + esc(c.dir.split(',').slice(-1)[0].trim()) : ''}</small></span>${tag(c)}</button>`).join('') || `<p class="gEmpty">${msg}</p>`}</div>
       <div class="g2Det">${sel ? ficha(sel) : `<div class="gF ghost"><div class="gFb"><b>La ficha aparece aquí</b><span>Cuando haya citas, toca una de la lista para ver sus datos y acciones.</span></div></div>`}</div>${resumen()}</div>
@@ -241,7 +242,7 @@
     const s = t.closest('[data-sel]'); if (s) { SEL = s.dataset.c; if (innerWidth < 860) return drawer(SEL); $$('.g2Row').forEach(r => r.classList.toggle('on', r === s)); const det = $('.g2Det'), c = find(SEL);
       if (!G) { det.innerHTML = ficha(c); return; }
       G.to(det, {opacity: 0, x: 16, duration: .18, onComplete: () => { det.innerHTML = ficha(c); G.fromTo(det, {opacity: 0, x: -16}, {opacity: 1, x: 0, duration: .5, ease: 'expo.out'}); }}); return; }
-    const f = t.closest('[data-f]'); if (f) { FIL = f.dataset.f; $$('.g2Fil button').forEach(b => b.setAttribute('aria-selected', b === f)); pill(true); render(false); return; }
+    const f = t.closest('[data-f]'); if (f) { FIL = f.dataset.f; SEL = null; render(false); pill(false); if (FIL === 'pen') { const on = $('.g2Fil [aria-selected=true]'), fl = $('.g2Fil'); if (on && fl) fl.scrollLeft = on.offsetLeft - 20; if (fl) scrollTo({top: fl.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth'}); if (innerWidth < 860 && P.length === 1) setTimeout(() => drawer(P[0].id), 350); } return; }
   });
   addEventListener('resize', () => pill(false));
 
