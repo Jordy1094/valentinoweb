@@ -77,7 +77,7 @@ language plpgsql stable security definer set search_path = public as $$
 declare h text;
 begin
   begin h := current_setting('request.headers', true)::jsonb ->> 'x-forwarded-for'; exception when others then h := null; end;
-  return encode(digest(coalesce(split_part(h, ',', 1), 'sin-ip') || 'valentino-chat', 'sha256'), 'hex');
+  return encode(sha256(convert_to(coalesce(split_part(h, ',', 1), 'sin-ip') || 'valentino-chat', 'UTF8')), 'hex');
 end $$;
 
 -- empezar una conversación: devuelve el token secreto
