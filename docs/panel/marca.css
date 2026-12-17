@@ -1,0 +1,15 @@
+/* Nombre del panel: "Tablero de llegadas" (fichas que giran hasta formar VALENTINO) */
+@font-face{font-family:'BSD';src:url(../s/f2/big-shoulders-display-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+.pTop .brand.tb{display:flex;align-items:center;gap:12px;min-width:0}
+.vb{display:flex;gap:3px;perspective:300px}
+.vb .fl{position:relative;width:25px;height:38px;border-radius:5px;background:linear-gradient(180deg,#183F37 0%,#123129 49.5%,#0B231E 50.5%,#0E2923 100%);box-shadow:inset 0 0 0 1px rgba(231,204,124,.18),0 3px 8px rgba(0,0,0,.35);display:grid;place-items:center;font:700 27px/1 'BSD',sans-serif;color:#F1D995;overflow:hidden;font-style:normal}
+.vb .fl::after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.28)}
+.vb .fl s{display:block;text-decoration:none;transform-origin:50% 50%}
+.vm{display:flex;flex-direction:column;gap:5px}
+.vm em{font-style:normal;white-space:nowrap}
+.vm .vs{font:700 10px 'Plus Jakarta Sans',sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#E7CC7C}
+.vm .vl{display:flex;align-items:center;gap:6px;font:700 11px 'Plus Jakarta Sans',sans-serif;color:#9FD9C9}
+.vm .vl i{width:7px;height:7px;border-radius:50%;background:#3EE0A8;box-shadow:0 0 0 3px rgba(62,224,168,.18)}
+@media (max-width:1000px){.vm{display:none}}
+@media (max-width:600px){.pTop{flex-wrap:wrap;row-gap:10px}.pTop .brand.tb{display:flex;flex:1 0 100%;justify-content:center}.vb{gap:3px}.vb .fl{width:24px;height:36px;font-size:26px}.pTabs{margin-left:0}}
+@media (max-width:360px){.vb{gap:2px}.vb .fl{width:21px;height:32px;font-size:23px}}
